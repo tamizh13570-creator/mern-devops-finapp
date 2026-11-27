@@ -60,15 +60,12 @@ const IncomeModal = ({ isOpen, onClose, onSuccess, initialIncome = null }) => {
   };
 
   return (
-    <div
-      className="modal show d-block"
-      style={{ backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(4px)', zIndex: 1060 }}
-    >
+    <div className="modal show d-block" style={{ zIndex: 1060 }}>
       <div className="modal-dialog modal-dialog-centered">
-        <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '24px' }}>
+        <div className="modal-content">
           <div className="modal-header border-0 pb-0 pt-4 px-4">
             <h5 className="modal-title fw-bold text-dark">
-              {initialIncome ? 'Edit Income' : '💰 Log New Income'}
+              {initialIncome ? 'Edit Income' : 'Log Income'}
             </h5>
             <button type="button" className="btn-close" onClick={onClose}></button>
           </div>
@@ -81,16 +78,14 @@ const IncomeModal = ({ isOpen, onClose, onSuccess, initialIncome = null }) => {
                 </div>
               )}
 
-              {/* Amount */}
-              <div className="mb-3 text-center">
-                <label className="form-label small text-muted text-uppercase fw-bold">Amount (INR)</label>
-                <div className="input-group input-group-lg justify-content-center">
-                  <span className="input-group-text bg-light border-0 fw-bold fs-3 text-success">₹</span>
+              <div className="mb-3">
+                <label className="form-label small fw-semibold">Amount (INR)</label>
+                <div className="input-group input-group-lg">
+                  <span className="input-group-text fw-bold text-success mono-num">₹</span>
                   <input
                     type="number"
                     step="0.01"
-                    className="form-control bg-light border-0 fw-bold fs-2 text-success"
-                    style={{ maxWidth: '240px' }}
+                    className="form-control fw-bold fs-4 mono-num"
                     placeholder="0.00"
                     value={formData.amount}
                     onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
@@ -100,11 +95,10 @@ const IncomeModal = ({ isOpen, onClose, onSuccess, initialIncome = null }) => {
                 </div>
               </div>
 
-              {/* Source */}
               <div className="mb-3">
                 <label className="form-label small fw-semibold">Income Source</label>
                 <select
-                  className="form-select bg-light"
+                  className="form-select"
                   value={formData.source}
                   onChange={(e) => setFormData({ ...formData, source: e.target.value })}
                   required
@@ -117,13 +111,12 @@ const IncomeModal = ({ isOpen, onClose, onSuccess, initialIncome = null }) => {
                 </select>
               </div>
 
-              {/* Date & Payment Method */}
               <div className="row g-2 mb-3">
                 <div className="col-6">
                   <label className="form-label small fw-semibold">Date</label>
                   <input
                     type="date"
-                    className="form-control bg-light"
+                    className="form-control mono-num"
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                     required
@@ -132,7 +125,7 @@ const IncomeModal = ({ isOpen, onClose, onSuccess, initialIncome = null }) => {
                 <div className="col-6">
                   <label className="form-label small fw-semibold">Method</label>
                   <select
-                    className="form-select bg-light"
+                    className="form-select"
                     value={formData.paymentMethod}
                     onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
                   >
@@ -145,13 +138,12 @@ const IncomeModal = ({ isOpen, onClose, onSuccess, initialIncome = null }) => {
                 </div>
               </div>
 
-              {/* Note */}
-              <div className="mb-3">
+              <div className="mb-1">
                 <label className="form-label small fw-semibold">Note / Description</label>
                 <input
                   type="text"
-                  className="form-control bg-light"
-                  placeholder="e.g. October monthly salary, Website project"
+                  className="form-control"
+                  placeholder="e.g. Monthly salary, Website project"
                   value={formData.note}
                   onChange={(e) => setFormData({ ...formData, note: e.target.value })}
                 />
@@ -159,11 +151,11 @@ const IncomeModal = ({ isOpen, onClose, onSuccess, initialIncome = null }) => {
             </div>
 
             <div className="modal-footer border-0 pt-0 pb-4 px-4">
-              <button type="button" className="btn btn-light rounded-pill px-4" onClick={onClose}>
+              <button type="button" className="btn btn-light px-4" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn btn-success rounded-pill px-4 fw-semibold" disabled={loading}>
-                {loading ? <span className="spinner-border spinner-border-sm me-2"></span> : 'Save Income'}
+              <button type="submit" className="btn btn-primary px-4 fw-semibold" disabled={loading}>
+                {loading ? <span className="spinner-border spinner-border-sm"></span> : 'Save Income'}
               </button>
             </div>
           </form>

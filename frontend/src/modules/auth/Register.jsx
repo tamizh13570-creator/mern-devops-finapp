@@ -6,7 +6,6 @@ const Register = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    phone: '',
     password: '',
     confirmPassword: '',
   });
@@ -32,10 +31,8 @@ const Register = () => {
       const response = await register({
         name: formData.name,
         email: formData.email,
-        phone: formData.phone,
         password: formData.password,
       });
-      // Navigate to OTP verification page with generated OTP
       const generatedOtp = response.otp || response.data?.otp;
       navigate('/verify-otp', { state: { email: formData.email, otp: generatedOtp } });
     } catch (err) {
@@ -47,30 +44,31 @@ const Register = () => {
   };
 
   return (
-    <div
-      className="d-flex align-items-start align-items-sm-center justify-content-center min-vh-100 py-3 p-3"
-      style={{ background: 'transparent', paddingTop: '1rem', paddingBottom: '1rem', overflowY: 'auto' }}
-    >
+    <div className="d-flex align-items-start align-items-sm-center justify-content-center min-vh-100 p-3">
       <div
-        className="card border-0 shadow-lg p-4 p-md-5"
-        style={{
-          width: '100%',
-          maxWidth: '480px',
-          borderRadius: '28px',
-          background: 'rgba(16, 23, 42, 0.75)',
-          backdropFilter: 'blur(24px)',
-          border: '1px solid rgba(255, 255, 255, 0.15)',
-          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2)'
-        }}
+        className="card p-4 p-md-5"
+        style={{ width: '100%', maxWidth: '460px' }}
       >
-        <div className="text-center mb-4">
-          <div className="fs-1 mb-2 sidebar-brand-icon">🚀</div>
-          <h3 className="fw-bold text-light">Create Account</h3>
-          <p className="text-muted small">Start tracking your personal wealth with FinApp</p>
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          <Link
+            to="/welcome"
+            className="text-muted small text-decoration-none d-inline-flex align-items-center gap-1"
+          >
+            <i className="bi bi-arrow-left"></i>
+            <span>Back</span>
+          </Link>
+          <span className="ledger-pill">
+            <i className="bi bi-person-plus text-primary"></i> New Account
+          </span>
+        </div>
+
+        <div className="mb-4">
+          <h3 className="fw-bold mb-1" style={{ letterSpacing: '-0.025em' }}>Create account</h3>
+          <p className="text-muted small mb-0">Set up your personal finance ledger</p>
         </div>
 
         {error && (
-          <div className="alert alert-danger py-2 small d-flex align-items-center gap-2" role="alert">
+          <div className="alert alert-danger py-2 small d-flex align-items-center gap-2 mb-3" role="alert">
             <i className="bi bi-exclamation-triangle-fill"></i>
             <div>{error}</div>
           </div>
@@ -82,12 +80,12 @@ const Register = () => {
             <input
               type="text"
               name="name"
-              className="form-control bg-light"
+              className="form-control"
               placeholder="e.g. John Doe"
               value={formData.name}
               onChange={handleChange}
               required
-              style={{ fontSize: '16px' }}
+              style={{ fontSize: '15px' }}
             />
           </div>
 
@@ -96,42 +94,28 @@ const Register = () => {
             <input
               type="email"
               name="email"
-              className="form-control bg-light"
+              className="form-control"
               placeholder="name@example.com"
               value={formData.email}
               onChange={handleChange}
               required
-              style={{ fontSize: '16px' }}
+              style={{ fontSize: '15px' }}
             />
           </div>
 
-          <div className="mb-3">
-            <label className="form-label small fw-semibold">Phone Number</label>
-            <input
-              type="tel"
-              name="phone"
-              className="form-control bg-light"
-              placeholder="10-digit mobile number"
-              value={formData.phone}
-              onChange={handleChange}
-              inputMode="numeric"
-              style={{ fontSize: '16px' }}
-            />
-          </div>
-
-          <div className="row mb-3">
+          <div className="row mb-4">
             <div className="col-md-6 mb-3 mb-md-0">
               <label className="form-label small fw-semibold">Password</label>
               <input
                 type="password"
                 name="password"
-                className="form-control bg-light"
+                className="form-control"
                 placeholder="Min 6 chars"
                 value={formData.password}
                 onChange={handleChange}
                 required
                 minLength={6}
-                style={{ fontSize: '16px' }}
+                style={{ fontSize: '15px' }}
               />
             </div>
             <div className="col-md-6">
@@ -139,24 +123,24 @@ const Register = () => {
               <input
                 type="password"
                 name="confirmPassword"
-                className="form-control bg-light"
+                className="form-control"
                 placeholder="Repeat password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 required
                 minLength={6}
-                style={{ fontSize: '16px' }}
+                style={{ fontSize: '15px' }}
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="btn btn-primary w-100 py-2 fw-semibold rounded-pill mb-3"
+            className="btn btn-primary w-100 py-2 fw-semibold mb-3"
             disabled={loading}
-            style={{ minHeight: '48px' }}
+            style={{ minHeight: '44px' }}
           >
-            {loading ? <span className="spinner-border spinner-border-sm me-2"></span> : 'Continue with OTP'}
+            {loading ? <span className="spinner-border spinner-border-sm"></span> : 'Continue with OTP'}
           </button>
         </form>
 

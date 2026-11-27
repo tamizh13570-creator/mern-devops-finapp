@@ -49,7 +49,6 @@ const Settings = () => {
     }
 
     try {
-      // Clear local storage and log out
       logout();
       window.location.href = '/login';
     } catch (err) {
@@ -60,8 +59,8 @@ const Settings = () => {
   return (
     <div>
       <div className="mb-4">
-        <h2 className="fw-bold mb-1">Settings & Security</h2>
-        <p className="text-muted mb-0">Manage security PIN lock, privacy preferences, and app options</p>
+        <h2 className="page-title">Settings &amp; Security</h2>
+        <p className="page-subtitle">Manage PIN lock, currency preferences, and data governance</p>
       </div>
 
       {message.text && (
@@ -74,24 +73,29 @@ const Settings = () => {
       <div className="row g-4">
         {/* Security & PIN Lock */}
         <div className="col-12 col-lg-6">
-          <div className="fin-card h-100">
+          <div className="fin-card h-100 mb-0">
             <div className="d-flex align-items-center gap-3 mb-3">
-              <span className="fs-3">🛡️</span>
+              <div
+                className="rounded-3 d-flex align-items-center justify-content-center"
+                style={{ width: '40px', height: '40px', background: '#171a23', border: '1px solid rgba(255,255,255,0.08)', color: '#10b981' }}
+              >
+                <i className="bi bi-shield-lock fs-5"></i>
+              </div>
               <div>
-                <h5 className="fw-bold mb-0">Biometric & PIN Lock</h5>
-                <p className="text-muted small mb-0">Protect your financial data with an in-app security code</p>
+                <h6 className="fw-bold mb-0">Biometric &amp; PIN Lock</h6>
+                <p className="text-muted small mb-0">Require a 4-digit code on launch</p>
               </div>
             </div>
 
-            <div className="p-3 bg-light rounded-3 mb-4">
+            <div className="p-3 rounded-3 mb-4" style={{ background: '#171a23', border: '1px solid rgba(255,255,255,0.07)' }}>
               <div className="d-flex justify-content-between align-items-center">
                 <div>
-                  <div className="fw-semibold">App Lock Status</div>
+                  <div className="fw-semibold small">App Lock Status</div>
                   <div className="small text-muted">
-                    {appPin ? 'Enabled (App requires PIN upon launch)' : 'Disabled (Open directly)'}
+                    {appPin ? 'Enabled (PIN required on launch)' : 'Disabled (Opens directly)'}
                   </div>
                 </div>
-                <span className={`badge ${appPin ? 'bg-success' : 'bg-secondary'} px-3 py-2 rounded-pill`}>
+                <span className={`badge ${appPin ? 'bg-success' : 'bg-secondary'} px-3 py-1`}>
                   {appPin ? 'Active' : 'Off'}
                 </span>
               </div>
@@ -105,7 +109,7 @@ const Settings = () => {
                     type="password"
                     maxLength={4}
                     placeholder="e.g. 1234"
-                    className="form-control"
+                    className="form-control mono-num"
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value)}
                   />
@@ -117,7 +121,7 @@ const Settings = () => {
             </form>
 
             {appPin && (
-              <button className="btn btn-outline-danger btn-sm rounded-pill mt-2" onClick={handleRemovePin}>
+              <button type="button" className="btn btn-outline-danger btn-sm mt-2" onClick={handleRemovePin}>
                 Disable App Lock
               </button>
             )}
@@ -126,12 +130,17 @@ const Settings = () => {
 
         {/* Preferences & Currency */}
         <div className="col-12 col-lg-6">
-          <div className="fin-card h-100">
+          <div className="fin-card h-100 mb-0">
             <div className="d-flex align-items-center gap-3 mb-3">
-              <span className="fs-3">⚙️</span>
+              <div
+                className="rounded-3 d-flex align-items-center justify-content-center"
+                style={{ width: '40px', height: '40px', background: '#171a23', border: '1px solid rgba(255,255,255,0.08)', color: '#a1a1aa' }}
+              >
+                <i className="bi bi-sliders fs-5"></i>
+              </div>
               <div>
-                <h5 className="fw-bold mb-0">Currency & Preferences</h5>
-                <p className="text-muted small mb-0">Configure your default monetary unit</p>
+                <h6 className="fw-bold mb-0">Currency &amp; Preferences</h6>
+                <p className="text-muted small mb-0">Configure default display currency</p>
               </div>
             </div>
 
@@ -147,43 +156,47 @@ const Settings = () => {
               </select>
             </div>
 
-            <div className="p-3 border border-secondary border-opacity-25 rounded-3">
-              <div className="fw-semibold small text-muted text-uppercase mb-1">Logged In Account</div>
+            <div className="p-3 rounded-3" style={{ background: '#171a23', border: '1px solid rgba(255,255,255,0.07)' }}>
+              <div className="kpi-label mb-1">Logged In Account</div>
               <div className="fw-bold text-dark">{user?.name}</div>
               <div className="small text-muted">{user?.email}</div>
             </div>
           </div>
         </div>
 
-        {/* Privacy & Compliance (DPDP Act / GDPR) */}
+        {/* Privacy & Compliance */}
         <div className="col-12">
-          <div className="fin-card border-danger border-opacity-25">
+          <div className="fin-card" style={{ borderColor: 'rgba(244, 63, 94, 0.25)' }}>
             <div className="d-flex align-items-center gap-3 mb-3">
-              <span className="fs-3">🔒</span>
+              <div
+                className="rounded-3 d-flex align-items-center justify-content-center"
+                style={{ width: '40px', height: '40px', background: 'rgba(244,63,94,0.1)', border: '1px solid rgba(244,63,94,0.25)', color: '#fb7185' }}
+              >
+                <i className="bi bi-shield-exclamation fs-5"></i>
+              </div>
               <div>
-                <h5 className="fw-bold text-danger mb-0">Privacy & Data Governance</h5>
+                <h6 className="fw-bold text-danger mb-0">Privacy &amp; Data Governance</h6>
                 <p className="text-muted small mb-0">
-                  Compliance with India’s Digital Personal Data Protection (DPDP) Act and international privacy laws
+                  Compliance with India’s Digital Personal Data Protection (DPDP) Act and privacy standards
                 </p>
               </div>
             </div>
 
             <p className="small text-muted mb-4">
-              Your financial records are never sold or shared with 3rd-party advertisers. All records are stored with
-              encrypted database channels and tokenized access. You have the right to export or delete your personal
-              data at any time.
+              Your financial records are never sold or shared with third-party advertisers. All records are stored with
+              tokenized access controls, and you can export or delete your personal data at any time.
             </p>
 
             {user?.isDemo ? (
-              <div className="d-flex align-items-center gap-2">
-                <button className="btn btn-secondary rounded-pill px-4 fw-semibold" disabled>
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" className="btn btn-light fw-semibold" disabled>
                   <i className="bi bi-lock-fill me-2"></i> Account Deletion Locked in Demo Mode
                 </button>
                 <span className="small text-muted">Register to own and delete your data</span>
               </div>
             ) : (
-              <button className="btn btn-danger rounded-pill px-4 fw-semibold" onClick={handleDeleteAccount}>
-                <i className="bi bi-trash3-fill me-2"></i> Request Complete Data & Account Deletion
+              <button type="button" className="btn btn-outline-danger fw-semibold" onClick={handleDeleteAccount}>
+                <i className="bi bi-trash3 me-2"></i> Request Complete Data &amp; Account Deletion
               </button>
             )}
           </div>

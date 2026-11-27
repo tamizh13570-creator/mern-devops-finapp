@@ -29,8 +29,8 @@ import Settings from './modules/settings/Settings';
 const MobileBottomNav = ({ onOpenSidebar }) => (
   <nav className="mobile-bottom-nav">
     <NavLink to="/" end className={({ isActive }) => `mobile-nav-item${isActive ? ' active' : ''}`}>
-      <i className="bi bi-grid-1x2-fill"></i>
-      <span>Dashboard</span>
+      <i className="bi bi-grid-1x2"></i>
+      <span>Overview</span>
     </NavLink>
     <NavLink to="/expenses" className={({ isActive }) => `mobile-nav-item${isActive ? ' active' : ''}`}>
       <i className="bi bi-wallet2"></i>
@@ -41,12 +41,12 @@ const MobileBottomNav = ({ onOpenSidebar }) => (
       <span>Income</span>
     </NavLink>
     <NavLink to="/budgets" className={({ isActive }) => `mobile-nav-item${isActive ? ' active' : ''}`}>
-      <i className="bi bi-pie-chart-fill"></i>
+      <i className="bi bi-pie-chart"></i>
       <span>Budgets</span>
     </NavLink>
-    <button className="mobile-nav-item" onClick={onOpenSidebar}>
-      <i className="bi bi-three-dots"></i>
-      <span>More</span>
+    <button type="button" className="mobile-nav-item" onClick={onOpenSidebar}>
+      <i className="bi bi-list"></i>
+      <span>Menu</span>
     </button>
   </nav>
 );
@@ -59,9 +59,9 @@ const ProtectedLayout = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="d-flex flex-column justify-content-center align-items-center vh-100" style={{ background: 'transparent' }}>
-        <div className="spinner-border text-primary mb-3" style={{ width: '3rem', height: '3rem', borderWidth: '3px' }} role="status"></div>
-        <div className="text-muted small fw-medium">Loading FinApp...</div>
+      <div className="d-flex flex-column justify-content-center align-items-center vh-100">
+        <div className="spinner-border text-light mb-3" style={{ width: '2.25rem', height: '2.25rem', borderWidth: '2px' }} role="status"></div>
+        <div className="text-muted small">Loading workspace...</div>
       </div>
     );
   }
@@ -80,18 +80,16 @@ const ProtectedLayout = ({ children }) => {
 
   return (
     <div className="app-container">
-      {/* Sidebar overlay backdrop: closes sidebar when clicked outside */}
       {sidebarOpen && (
         <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
       )}
 
-      {/* Sidebar: closed first, opens completely when Dashboard button is clicked */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      {/* Main Content: full width */}
       <div className="main-wrapper">
         <DemoBanner />
         <Navbar
+          isSidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
           onOpenQuickAdd={() => setQuickAddOpen(true)}
         />
@@ -101,23 +99,21 @@ const ProtectedLayout = ({ children }) => {
         </main>
       </div>
 
-      {/* Floating Action Button (FAB) for fast expense entry in under 5 seconds */}
       <button
+        type="button"
         className="fab-quick-add"
-        title="Quick Add Expense (<5 seconds)"
+        title="Quick Add Expense"
         onClick={() => setQuickAddOpen(true)}
       >
         <i className="bi bi-plus-lg"></i>
       </button>
 
-      {/* Quick Add Expense Modal */}
       <ExpenseModal
         isOpen={quickAddOpen}
         onClose={() => setQuickAddOpen(false)}
         onSuccess={handleQuickAddSuccess}
       />
 
-      {/* Mobile Bottom Navigation */}
       <MobileBottomNav onOpenSidebar={() => setSidebarOpen(true)} />
     </div>
   );
@@ -128,22 +124,19 @@ function AppRoutes() {
 
   if (loading) {
     return (
-      <div className="d-flex flex-column justify-content-center align-items-center vh-100" style={{ background: 'transparent' }}>
-        <div className="spinner-border text-primary mb-3" style={{ width: '3rem', height: '3rem', borderWidth: '3px' }} role="status"></div>
-        <div className="text-muted small fw-medium">Loading FinApp...</div>
+      <div className="d-flex flex-column justify-content-center align-items-center vh-100">
+        <div className="spinner-border text-light mb-3" style={{ width: '2.25rem', height: '2.25rem', borderWidth: '2px' }} role="status"></div>
+        <div className="text-muted small">Loading workspace...</div>
       </div>
     );
   }
 
   return (
     <Routes>
-      {/* Landing Portal with 3-Second Cool Intro & Login Panel */}
       <Route
         path="/welcome"
         element={isAuthenticated ? <Navigate to="/" replace /> : <Welcome />}
       />
-
-      {/* Public Auth Routes */}
       <Route
         path="/login"
         element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
@@ -157,7 +150,6 @@ function AppRoutes() {
         element={isAuthenticated ? <Navigate to="/" replace /> : <VerifyOTP />}
       />
 
-      {/* Main Home Route: Dashboard if logged in, else Welcome */}
       <Route
         path="/"
         element={
@@ -227,7 +219,6 @@ function AppRoutes() {
         }
       />
 
-      {/* Fallback */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
@@ -237,12 +228,6 @@ function App() {
   return (
     <Router>
       <AuthProvider>
-        <div className="ambient-background" aria-hidden="true">
-          <div className="ambient-orb orb-1"></div>
-          <div className="ambient-orb orb-2"></div>
-          <div className="ambient-orb orb-3"></div>
-          <div className="ambient-orb orb-4"></div>
-        </div>
         <AppRoutes />
       </AuthProvider>
     </Router>

@@ -53,24 +53,24 @@ const IncomeList = () => {
   return (
     <div>
       {/* Header */}
-      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4 flex-wrap">
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
         <div>
-          <h2 className="fw-bold mb-1">Income Streams</h2>
-          <p className="text-muted mb-0">Track all your earnings, salaries, and investment returns</p>
+          <h2 className="page-title">Income Streams</h2>
+          <p className="page-subtitle">Track salaries, freelance payouts, and investment returns</p>
         </div>
 
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          {/* Direct link to download module */}
           <Link
             to={`/reports?monthYear=${filters.monthYear}`}
-            className="btn btn-outline-success fw-semibold d-flex align-items-center gap-2 shadow-sm"
+            className="btn btn-light fw-semibold d-flex align-items-center gap-2"
           >
-            <i className="bi bi-cloud-arrow-down-fill fs-5"></i>
-            <span className="d-none d-sm-inline">Download Data</span>
+            <i className="bi bi-file-earmark-arrow-down"></i>
+            <span className="d-none d-sm-inline">Export</span>
           </Link>
 
           <button
-            className="btn btn-success fw-semibold d-flex align-items-center gap-2 shadow-sm"
+            type="button"
+            className="btn btn-primary fw-semibold d-flex align-items-center gap-2"
             onClick={() => {
               setSelectedIncome(null);
               setModalOpen(true);
@@ -87,12 +87,12 @@ const IncomeList = () => {
         <div className="row g-2 align-items-center">
           <div className="col-12 col-md-4">
             <div className="input-group">
-              <span className="input-group-text bg-light border-0">
+              <span className="input-group-text border-end-0">
                 <i className="bi bi-search text-muted"></i>
               </span>
               <input
                 type="text"
-                className="form-control bg-light border-0"
+                className="form-control border-start-0"
                 placeholder="Search notes..."
                 value={filters.search}
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
@@ -103,7 +103,7 @@ const IncomeList = () => {
           <div className="col-6 col-md-3">
             <input
               type="month"
-              className="form-control bg-light border-0 fw-semibold"
+              className="form-control fw-semibold mono-num"
               value={filters.monthYear}
               onChange={(e) => setFilters({ ...filters, monthYear: e.target.value })}
             />
@@ -111,7 +111,7 @@ const IncomeList = () => {
 
           <div className="col-6 col-md-3">
             <select
-              className="form-select bg-light border-0"
+              className="form-select"
               value={filters.source}
               onChange={(e) => setFilters({ ...filters, source: e.target.value })}
             >
@@ -125,26 +125,27 @@ const IncomeList = () => {
           </div>
 
           <div className="col-12 col-md-2 text-md-end">
-            <div className="fw-bold text-success fs-5">
+            <div className="fw-bold text-success fs-5 mono-num">
               +₹{totalIncome.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </div>
-            <div className="small text-muted" style={{ fontSize: '0.75rem' }}>Total in view</div>
+            <div className="small text-muted" style={{ fontSize: '0.72rem' }}>Total in view</div>
           </div>
         </div>
       </div>
 
-      {/* Incomes Table + Mobile Cards */}
+      {/* Incomes Ledger */}
       <div className="fin-card">
         {loading ? (
           <div className="text-center py-5">
-            <div className="spinner-border text-primary" role="status"></div>
+            <div className="spinner-border text-light" role="status"></div>
           </div>
         ) : incomes.length === 0 ? (
           <div className="text-center py-5 text-muted">
-            <i className="bi bi-cash-stack fs-1 text-secondary opacity-50 mb-2 d-block"></i>
-            <p className="mb-2">No income records found for this period.</p>
+            <i className="bi bi-cash-stack fs-1 opacity-50 mb-2 d-block"></i>
+            <p className="mb-3 small">No income records found for this period.</p>
             <button
-              className="btn btn-sm btn-success rounded-pill px-3"
+              type="button"
+              className="btn btn-sm btn-primary px-3"
               onClick={() => {
                 setSelectedIncome(null);
                 setModalOpen(true);
@@ -155,11 +156,10 @@ const IncomeList = () => {
           </div>
         ) : (
           <>
-            {/* Desktop Table — hidden on mobile */}
             <div className="d-none d-md-block">
               <div className="table-responsive">
-                <table className="table table-hover align-middle">
-                  <thead className="table-light">
+                <table className="ledger-table">
+                  <thead>
                     <tr>
                       <th>Source</th>
                       <th>Description</th>
@@ -174,26 +174,25 @@ const IncomeList = () => {
                       <tr key={inc._id}>
                         <td>
                           <div className="d-flex align-items-center gap-2">
-                            <span className="badge bg-success bg-opacity-10 text-success p-2 rounded-circle fs-6">
-                              <i className="bi bi-cash"></i>
-                            </span>
+                            <i className="bi bi-arrow-down-left-circle text-success"></i>
                             <span className="fw-semibold text-dark">{inc.source}</span>
                           </div>
                         </td>
                         <td className="text-dark">{inc.note || '-'}</td>
-                        <td className="text-muted small">{formatDate(inc.date)}</td>
+                        <td className="text-muted small mono-num">{formatDate(inc.date)}</td>
                         <td>
-                          <span className="badge bg-light text-dark text-capitalize border">
+                          <span className="ledger-pill text-capitalize">
                             {inc.paymentMethod?.replace('_', ' ')}
                           </span>
                         </td>
-                        <td className="text-end fw-bold text-success fs-6">
+                        <td className="text-end fw-bold text-success mono-num">
                           +₹{inc.amountInRupees?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </td>
                         <td className="text-end">
-                          <div className="btn-group btn-group-sm">
+                          <div className="d-inline-flex gap-1">
                             <button
-                              className="btn btn-outline-secondary"
+                              type="button"
+                              className="btn btn-sm btn-light"
                               onClick={() => {
                                 setSelectedIncome(inc);
                                 setModalOpen(true);
@@ -203,7 +202,8 @@ const IncomeList = () => {
                               <i className="bi bi-pencil"></i>
                             </button>
                             <button
-                              className="btn btn-outline-danger"
+                              type="button"
+                              className="btn btn-sm btn-outline-danger"
                               onClick={() => handleDelete(inc._id)}
                               title="Delete"
                             >
@@ -218,41 +218,32 @@ const IncomeList = () => {
               </div>
             </div>
 
-            {/* Mobile Card List — hidden on tablet+ */}
             <div className="d-md-none d-flex flex-column gap-2">
               {incomes.map((inc) => (
-                <div
-                  key={inc._id}
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    borderRadius: '14px',
-                    padding: '14px',
-                    backdropFilter: 'blur(10px)',
-                  }}
-                >
-                  <div className="d-flex justify-content-between align-items-start">
-                    <div className="d-flex align-items-center gap-2">
-                      <span className="fs-4">💰</span>
-                      <div>
-                        <div className="fw-semibold text-light small">{inc.source}</div>
-                        <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-                          {inc.note || '-'} • {formatDate(inc.date)}
+                <div key={inc._id} className="mobile-record-card">
+                  <div className="d-flex justify-content-between align-items-start gap-2">
+                    <div className="d-flex align-items-start gap-2 min-w-0">
+                      <i className="bi bi-arrow-down-left-circle text-success fs-5"></i>
+                      <div className="min-w-0">
+                        <div className="fw-semibold text-dark small">{inc.source}</div>
+                        <div className="text-muted text-truncate" style={{ fontSize: '0.75rem' }}>
+                          {inc.note || '-'} · {formatDate(inc.date)}
                         </div>
-                        <div className="text-muted" style={{ fontSize: '0.68rem' }}>
-                          <span className="badge bg-light text-dark text-capitalize border" style={{ fontSize: '0.65rem' }}>
+                        <div className="mt-1">
+                          <span className="ledger-pill text-capitalize" style={{ fontSize: '0.66rem' }}>
                             {inc.paymentMethod?.replace('_', ' ')}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex flex-column align-items-end gap-1">
-                      <span className="fw-bold text-success small">
+                    <div className="d-flex flex-column align-items-end gap-2 flex-shrink-0">
+                      <span className="fw-bold text-success small mono-num">
                         +₹{inc.amountInRupees?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                       <div className="d-flex gap-1">
                         <button
-                          className="btn btn-sm btn-outline-secondary p-1"
+                          type="button"
+                          className="btn btn-sm btn-light p-1"
                           onClick={() => {
                             setSelectedIncome(inc);
                             setModalOpen(true);
@@ -262,6 +253,7 @@ const IncomeList = () => {
                           <i className="bi bi-pencil"></i>
                         </button>
                         <button
+                          type="button"
                           className="btn btn-sm btn-outline-danger p-1"
                           onClick={() => handleDelete(inc._id)}
                           style={{ minHeight: '32px', minWidth: '32px' }}

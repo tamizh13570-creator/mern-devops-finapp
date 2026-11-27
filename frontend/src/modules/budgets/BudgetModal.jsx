@@ -65,15 +65,12 @@ const BudgetModal = ({ isOpen, onClose, onSuccess, initialBudget = null, default
   };
 
   return (
-    <div
-      className="modal show d-block"
-      style={{ backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(4px)', zIndex: 1060 }}
-    >
+    <div className="modal show d-block" style={{ zIndex: 1060 }}>
       <div className="modal-dialog modal-dialog-centered">
-        <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '24px' }}>
+        <div className="modal-content">
           <div className="modal-header border-0 pb-0 pt-4 px-4">
             <h5 className="modal-title fw-bold text-dark">
-              🎯 {initialBudget ? 'Update Category Budget' : 'Set Category Budget'}
+              {initialBudget ? 'Update Category Budget' : 'Set Category Budget'}
             </h5>
             <button type="button" className="btn-close" onClick={onClose}></button>
           </div>
@@ -86,23 +83,21 @@ const BudgetModal = ({ isOpen, onClose, onSuccess, initialBudget = null, default
                 </div>
               )}
 
-              {/* Month */}
               <div className="mb-3">
                 <label className="form-label small fw-semibold">Target Month</label>
                 <input
                   type="month"
-                  className="form-control bg-light"
+                  className="form-control mono-num"
                   value={formData.monthYear}
                   onChange={(e) => setFormData({ ...formData, monthYear: e.target.value })}
                   required
                 />
               </div>
 
-              {/* Category */}
               <div className="mb-3">
                 <label className="form-label small fw-semibold">Expense Category</label>
                 <select
-                  className="form-select bg-light"
+                  className="form-select"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   required
@@ -116,15 +111,14 @@ const BudgetModal = ({ isOpen, onClose, onSuccess, initialBudget = null, default
                 </select>
               </div>
 
-              {/* Amount */}
               <div className="mb-3">
                 <label className="form-label small fw-semibold">Monthly Budget Cap (INR)</label>
                 <div className="input-group">
-                  <span className="input-group-text bg-light border-0 fw-bold">₹</span>
+                  <span className="input-group-text fw-bold mono-num">₹</span>
                   <input
                     type="number"
                     step="1"
-                    className="form-control bg-light border-0 fw-bold fs-5"
+                    className="form-control fw-bold fs-5 mono-num"
                     placeholder="e.g. 15000"
                     value={formData.amount}
                     onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
@@ -133,11 +127,10 @@ const BudgetModal = ({ isOpen, onClose, onSuccess, initialBudget = null, default
                 </div>
               </div>
 
-              {/* Alert percentage */}
-              <div className="mb-3">
+              <div className="mb-1">
                 <div className="d-flex justify-content-between">
                   <label className="form-label small fw-semibold">Overspend Alert Threshold</label>
-                  <span className="small fw-bold text-primary">{formData.alertAt}%</span>
+                  <span className="small fw-bold text-primary mono-num">{formData.alertAt}%</span>
                 </div>
                 <input
                   type="range"
@@ -149,17 +142,17 @@ const BudgetModal = ({ isOpen, onClose, onSuccess, initialBudget = null, default
                   onChange={(e) => setFormData({ ...formData, alertAt: parseInt(e.target.value) })}
                 />
                 <div className="small text-muted" style={{ fontSize: '0.75rem' }}>
-                  We'll notify you when your spending exceeds {formData.alertAt}% of this budget.
+                  Notify when spending exceeds {formData.alertAt}% of this budget.
                 </div>
               </div>
             </div>
 
             <div className="modal-footer border-0 pt-0 pb-4 px-4">
-              <button type="button" className="btn btn-light rounded-pill px-4" onClick={onClose}>
+              <button type="button" className="btn btn-light px-4" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn btn-primary rounded-pill px-4 fw-semibold" disabled={loading}>
-                {loading ? <span className="spinner-border spinner-border-sm me-2"></span> : 'Save Budget'}
+              <button type="submit" className="btn btn-primary px-4 fw-semibold" disabled={loading}>
+                {loading ? <span className="spinner-border spinner-border-sm"></span> : 'Save Budget'}
               </button>
             </div>
           </form>

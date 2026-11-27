@@ -106,61 +106,60 @@ const RecurringList = () => {
 
   return (
     <div>
-      {/* Header */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-          <h2 className="fw-bold mb-1">Recurring Bills & Subscriptions</h2>
-          <p className="text-muted mb-0">Automate repeat charges like Rent, Netflix, Spotify & Salary</p>
+          <h2 className="page-title">Recurring Bills &amp; Subscriptions</h2>
+          <p className="page-subtitle">Automate repeat entries like rent, subscriptions, and salary</p>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2 flex-wrap">
           <button
-            className="btn btn-outline-secondary fw-semibold d-flex align-items-center gap-2"
+            type="button"
+            className="btn btn-light fw-semibold d-flex align-items-center gap-2"
             onClick={handleProcessDue}
             disabled={processing}
-            title="Trigger automated cron check immediately"
+            title="Run due recurring transactions now"
           >
             <i className={`bi bi-arrow-repeat ${processing ? 'spin' : ''}`}></i>
-            <span>Process Due Now</span>
+            <span>Process Due</span>
           </button>
 
           <button
-            className="btn btn-primary fw-semibold d-flex align-items-center gap-2 shadow-sm"
+            type="button"
+            className="btn btn-primary fw-semibold d-flex align-items-center gap-2"
             onClick={() => setShowAddModal(true)}
           >
             <i className="bi bi-plus-lg"></i>
-            <span>New Recurring Bill</span>
+            <span>New Rule</span>
           </button>
         </div>
       </div>
 
-      {/* Items Table */}
       <div className="fin-card">
         {loading ? (
           <div className="text-center py-5">
-            <div className="spinner-border text-primary" role="status"></div>
+            <div className="spinner-border text-light" role="status"></div>
           </div>
         ) : items.length === 0 ? (
           <div className="text-center py-5 text-muted">
-            <i className="bi bi-arrow-repeat fs-1 text-secondary opacity-50 mb-2 d-block"></i>
-            <h5 className="fw-bold text-dark">No recurring transactions yet</h5>
-            <p className="mb-3">Add your monthly rent, gym memberships, or salary to track them automatically.</p>
-            <button className="btn btn-primary rounded-pill px-4" onClick={() => setShowAddModal(true)}>
+            <i className="bi bi-arrow-repeat fs-1 opacity-50 mb-2 d-block"></i>
+            <h6 className="fw-bold text-dark">No recurring transactions yet</h6>
+            <p className="mb-3 small">Schedule monthly rent, subscriptions, or salary rules.</p>
+            <button type="button" className="btn btn-primary px-4" onClick={() => setShowAddModal(true)}>
               Add First Recurring Item
             </button>
           </div>
         ) : (
           <>
-            {/* Desktop Table — hidden on mobile */}
             <div className="d-none d-md-block">
               <div className="table-responsive">
-                <table className="table table-hover align-middle">
-                  <thead className="table-light">
+                <table className="ledger-table">
+                  <thead>
                     <tr>
                       <th>Description</th>
                       <th>Type</th>
                       <th>Frequency</th>
-                      <th>Next Due Date</th>
+                      <th>Next Due</th>
                       <th>Status</th>
                       <th className="text-end">Amount</th>
                       <th className="text-end">Actions</th>
@@ -171,10 +170,10 @@ const RecurringList = () => {
                       <tr key={it._id}>
                         <td>
                           <div className="d-flex align-items-center gap-2">
-                            <span className="fs-5">{it.category?.icon || (it.type === 'income' ? '💰' : '🔁')}</span>
+                            <span>{it.category?.icon || (it.type === 'income' ? '↗' : '↻')}</span>
                             <div>
                               <div className="fw-semibold text-dark">{it.note || it.category?.name || it.source}</div>
-                              <div className="small text-muted">{it.paymentMethod}</div>
+                              <div className="small text-muted text-capitalize">{it.paymentMethod}</div>
                             </div>
                           </div>
                         </td>
@@ -184,26 +183,29 @@ const RecurringList = () => {
                           </span>
                         </td>
                         <td>
-                          <span className="badge bg-light text-dark border text-capitalize">
-                            {it.frequency}
-                          </span>
+                          <span className="ledger-pill text-capitalize">{it.frequency}</span>
                         </td>
-                        <td className="small fw-semibold">{formatDate(it.nextDueDate)}</td>
+                        <td className="small mono-num text-muted">{formatDate(it.nextDueDate)}</td>
                         <td>
                           <button
-                            className={`btn btn-sm rounded-pill px-3 fw-semibold ${
-                              it.isActive ? 'btn-success' : 'btn-secondary opacity-75'
+                            type="button"
+                            className={`btn btn-sm px-3 fw-semibold ${
+                              it.isActive ? 'btn-outline-success' : 'btn-light'
                             }`}
                             onClick={() => handleToggle(it._id)}
                           >
                             {it.isActive ? 'Active' : 'Paused'}
                           </button>
                         </td>
-                        <td className={`text-end fw-bold fs-6 ${it.type === 'income' ? 'text-success' : 'text-danger'}`}>
+                        <td className={`text-end fw-bold mono-num ${it.type === 'income' ? 'text-success' : 'text-danger'}`}>
                           {it.type === 'income' ? '+' : '-'}₹{it.amountInRupees?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </td>
                         <td className="text-end">
-                          <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(it._id)}>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => handleDelete(it._id)}
+                          >
                             <i className="bi bi-trash"></i>
                           </button>
                         </td>
@@ -214,32 +216,23 @@ const RecurringList = () => {
               </div>
             </div>
 
-            {/* Mobile Card List — visible only on mobile */}
             <div className="d-md-none d-flex flex-column gap-2">
               {items.map((it) => (
-                <div
-                  key={it._id}
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    borderRadius: '14px',
-                    padding: '14px',
-                    backdropFilter: 'blur(10px)',
-                  }}
-                >
-                  <div className="d-flex justify-content-between align-items-start">
-                    <div className="d-flex align-items-center gap-2">
-                      <span className="fs-4">{it.category?.icon || (it.type === 'income' ? '💰' : '🔁')}</span>
-                      <div>
-                        <div className="fw-semibold text-light small">{it.note || it.category?.name || it.source}</div>
-                        <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-                          {it.frequency} • Due: {formatDate(it.nextDueDate)}
+                <div key={it._id} className="mobile-record-card">
+                  <div className="d-flex justify-content-between align-items-start gap-2">
+                    <div className="d-flex align-items-start gap-2 min-w-0">
+                      <span className="fs-5">{it.category?.icon || '↻'}</span>
+                      <div className="min-w-0">
+                        <div className="fw-semibold text-dark small">{it.note || it.category?.name || it.source}</div>
+                        <div className="text-muted mono-num" style={{ fontSize: '0.72rem' }}>
+                          {it.frequency} · Due {formatDate(it.nextDueDate)}
                         </div>
                         <div className="d-flex gap-1 mt-1 flex-wrap">
                           <span className={`badge ${it.type === 'income' ? 'bg-success' : 'bg-danger'} text-capitalize`} style={{ fontSize: '0.62rem' }}>
                             {it.type}
                           </span>
                           <button
+                            type="button"
                             className={`badge border-0 ${it.isActive ? 'bg-success' : 'bg-secondary'}`}
                             style={{ fontSize: '0.62rem', cursor: 'pointer' }}
                             onClick={() => handleToggle(it._id)}
@@ -249,11 +242,12 @@ const RecurringList = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex flex-column align-items-end gap-1">
-                      <span className={`fw-bold small ${it.type === 'income' ? 'text-success' : 'text-danger'}`}>
+                    <div className="d-flex flex-column align-items-end gap-2 flex-shrink-0">
+                      <span className={`fw-bold small mono-num ${it.type === 'income' ? 'text-success' : 'text-danger'}`}>
                         {it.type === 'income' ? '+' : '-'}₹{it.amountInRupees?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                       <button
+                        type="button"
                         className="btn btn-sm btn-outline-danger p-1"
                         onClick={() => handleDelete(it._id)}
                         style={{ minHeight: '32px', minWidth: '32px' }}
@@ -269,22 +263,17 @@ const RecurringList = () => {
         )}
       </div>
 
-      {/* Create Modal */}
       {showAddModal && (
-        <div
-          className="modal show d-block"
-          style={{ backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(4px)', zIndex: 1060 }}
-        >
+        <div className="modal show d-block" style={{ zIndex: 1060 }}>
           <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '24px' }}>
+            <div className="modal-content">
               <div className="modal-header border-0 pb-0 pt-4 px-4">
-                <h5 className="modal-title fw-bold text-dark">🔁 Schedule Recurring Transaction</h5>
+                <h5 className="modal-title fw-bold text-dark">Schedule Recurring Transaction</h5>
                 <button type="button" className="btn-close" onClick={() => setShowAddModal(false)}></button>
               </div>
 
               <form onSubmit={handleCreate}>
                 <div className="modal-body p-4">
-                  {/* Type */}
                   <div className="mb-3">
                     <label className="form-label small fw-semibold">Type</label>
                     <div className="btn-group w-100" role="group">
@@ -293,25 +282,24 @@ const RecurringList = () => {
                         className={`btn ${formData.type === 'expense' ? 'btn-danger' : 'btn-outline-danger'}`}
                         onClick={() => setFormData({ ...formData, type: 'expense' })}
                       >
-                        Expense (Rent, Netflix, EMI)
+                        Expense
                       </button>
                       <button
                         type="button"
                         className={`btn ${formData.type === 'income' ? 'btn-success' : 'btn-outline-success'}`}
                         onClick={() => setFormData({ ...formData, type: 'income' })}
                       >
-                        Income (Salary, Dividend)
+                        Income
                       </button>
                     </div>
                   </div>
 
-                  {/* Amount */}
                   <div className="mb-3">
                     <label className="form-label small fw-semibold">Amount (INR)</label>
                     <input
                       type="number"
                       step="0.01"
-                      className="form-control"
+                      className="form-control mono-num"
                       placeholder="e.g. 500"
                       value={formData.amount}
                       onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
@@ -336,7 +324,6 @@ const RecurringList = () => {
                     </div>
                   )}
 
-                  {/* Frequency and Start Date */}
                   <div className="row g-2 mb-3">
                     <div className="col-6">
                       <label className="form-label small fw-semibold">Frequency</label>
@@ -356,7 +343,7 @@ const RecurringList = () => {
                       <label className="form-label small fw-semibold">Next / Start Date</label>
                       <input
                         type="date"
-                        className="form-control"
+                        className="form-control mono-num"
                         value={formData.startDate}
                         onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                         required
@@ -364,13 +351,12 @@ const RecurringList = () => {
                     </div>
                   </div>
 
-                  {/* Note */}
-                  <div className="mb-3">
+                  <div className="mb-1">
                     <label className="form-label small fw-semibold">Description</label>
                     <input
                       type="text"
                       className="form-control"
-                      placeholder="e.g. Netflix 4K, House Rent, Gym"
+                      placeholder="e.g. Netflix, House Rent, Gym"
                       value={formData.note}
                       onChange={(e) => setFormData({ ...formData, note: e.target.value })}
                     />
@@ -378,10 +364,10 @@ const RecurringList = () => {
                 </div>
 
                 <div className="modal-footer border-0 pt-0 pb-4 px-4">
-                  <button type="button" className="btn btn-light rounded-pill px-4" onClick={() => setShowAddModal(false)}>
+                  <button type="button" className="btn btn-light px-4" onClick={() => setShowAddModal(false)}>
                     Cancel
                   </button>
-                  <button type="submit" className="btn btn-primary rounded-pill px-4 fw-semibold">
+                  <button type="submit" className="btn btn-primary px-4 fw-semibold">
                     Schedule Rule
                   </button>
                 </div>

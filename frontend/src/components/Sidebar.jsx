@@ -7,67 +7,70 @@ const Sidebar = ({ isOpen, showMobile, onClose, onCloseMobile }) => {
   const isVisible = isOpen ?? showMobile ?? false;
   const handleClose = onClose || onCloseMobile;
 
-  const navItems = [
-    { to: '/', label: 'Dashboard', icon: 'bi-grid-1x2-fill' },
-    { to: '/expenses', label: 'Expenses', icon: 'bi-wallet2' },
-    { to: '/income', label: 'Income', icon: 'bi-cash-coin' },
-    { to: '/budgets', label: 'Budgets & Alerts', icon: 'bi-pie-chart-fill' },
-    { to: '/categories', label: 'Categories', icon: 'bi-tags-fill' },
-    { to: '/recurring', label: 'Recurring Bills', icon: 'bi-arrow-repeat' },
-    { to: '/reports', label: 'Reports & Download', icon: 'bi-cloud-arrow-down-fill', badge: 'Download' },
-    { to: '/settings', label: 'Settings & Security', icon: 'bi-shield-lock-fill' },
+  const ledgerItems = [
+    { to: '/', label: 'Overview', icon: 'bi-grid-1x2' },
+    { to: '/expenses', label: 'Expenses', icon: 'bi-arrow-up-right-circle' },
+    { to: '/income', label: 'Income', icon: 'bi-arrow-down-left-circle' },
+    { to: '/budgets', label: 'Budgets & Alerts', icon: 'bi-pie-chart' },
   ];
+
+  const manageItems = [
+    { to: '/categories', label: 'Categories', icon: 'bi-tags' },
+    { to: '/recurring', label: 'Recurring Bills', icon: 'bi-arrow-repeat' },
+    { to: '/reports', label: 'Exports & Reports', icon: 'bi-file-earmark-arrow-down' },
+    { to: '/settings', label: 'Settings & PIN', icon: 'bi-sliders' },
+  ];
+
+  const renderLink = (item) => (
+    <NavLink
+      key={item.to}
+      to={item.to}
+      end={item.to === '/'}
+      className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}
+      onClick={handleClose}
+    >
+      <i className={`bi ${item.icon}`}></i>
+      <span className="flex-grow-1">{item.label}</span>
+    </NavLink>
+  );
 
   return (
     <aside className={`sidebar ${isVisible ? 'show' : ''}`}>
-      {/* Prominent Close Button to close this tab */}
       <button
         type="button"
         className="sidebar-close-btn"
         onClick={handleClose}
         aria-label="Close sidebar"
-        title="Close this menu"
       >
         <i className="bi bi-x-lg"></i>
       </button>
 
-      <Link to="/" className="sidebar-brand text-decoration-none" onClick={handleClose}>
-        <span className="sidebar-brand-icon">💰</span>
+      <Link to="/" className="sidebar-brand" onClick={handleClose}>
+        <span className="sidebar-brand-mark">
+          <i className="bi bi-wallet2"></i>
+        </span>
         <div>
-          <div className="fw-bold tracking-tight sidebar-brand-title">FinApp</div>
-          <div className="small text-muted fw-normal" style={{ fontSize: '0.7rem' }}>
-            Smart Wealth Manager
-          </div>
-          {user?.isDemo && (
-            <span className="badge bg-warning text-dark px-2 py-0 mt-1" style={{ fontSize: '0.62rem' }}>
-              DEMO (LIMITED)
-            </span>
-          )}
+          <div className="sidebar-brand-title">FinApp</div>
+          <div className="sidebar-brand-sub">Personal Ledger</div>
         </div>
+        {user?.isDemo && (
+          <span className="badge ms-auto bg-warning text-dark" style={{ fontSize: '0.62rem' }}>
+            DEMO
+          </span>
+        )}
       </Link>
 
       <nav className="sidebar-nav">
-        {navItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === '/'}
-            className={({ isActive }) => `nav-item-link ${isActive ? 'active' : ''}`}
-            onClick={handleClose}
-          >
-            <i className={`bi ${item.icon}`}></i>
-            <span className="flex-grow-1">{item.label}</span>
-            {item.badge && (
-              <span className="badge rounded-pill bg-success" style={{ fontSize: '0.65rem' }}>
-                {item.badge}
-              </span>
-            )}
-          </NavLink>
-        ))}
+        <div className="sidebar-section-label">Ledger</div>
+        {ledgerItems.map(renderLink)}
+
+        <div className="sidebar-section-label mt-3">Manage</div>
+        {manageItems.map(renderLink)}
       </nav>
 
-      <div className="p-3 border-top border-secondary border-opacity-25">
+      <div className="p-3" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
         <button
+          type="button"
           className="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2"
           onClick={() => {
             if (handleClose) handleClose();

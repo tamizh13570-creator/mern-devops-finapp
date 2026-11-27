@@ -4,7 +4,7 @@ import api from '../../utils/api';
 import { formatDate, getCurrentMonthYear } from '../../utils/helpers';
 import ExpenseModal from './ExpenseModal';
 
-const ExpenseList = ({ onOpenQuickAdd }) => {
+const ExpenseList = () => {
   const [expenses, setExpenses] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -71,25 +71,25 @@ const ExpenseList = ({ onOpenQuickAdd }) => {
   return (
     <div>
       {/* Header */}
-      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4 flex-wrap">
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
         <div>
-          <h2 className="fw-bold mb-1">Expenses</h2>
-          <p className="text-muted mb-0">Record, filter, and track all your outgoings</p>
+          <h2 className="page-title">Expenses</h2>
+          <p className="page-subtitle">Record, filter, and review outgoing transactions</p>
         </div>
 
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          {/* Download Module Link */}
           <Link
             to={`/reports?monthYear=${filters.monthYear}`}
-            className="btn btn-outline-success fw-semibold d-flex align-items-center gap-2 shadow-sm"
-            title="Download this month data to disk"
+            className="btn btn-light fw-semibold d-flex align-items-center gap-2"
+            title="Download monthly data"
           >
-            <i className="bi bi-cloud-arrow-down-fill fs-5"></i>
-            <span className="d-none d-sm-inline">Download Data</span>
+            <i className="bi bi-file-earmark-arrow-down"></i>
+            <span className="d-none d-sm-inline">Export</span>
           </Link>
 
           <button
-            className="btn btn-primary fw-semibold d-flex align-items-center gap-2 shadow-sm"
+            type="button"
+            className="btn btn-primary fw-semibold d-flex align-items-center gap-2"
             onClick={() => {
               setSelectedExpense(null);
               setModalOpen(true);
@@ -106,12 +106,12 @@ const ExpenseList = ({ onOpenQuickAdd }) => {
         <div className="row g-2 align-items-center">
           <div className="col-12 col-md-4">
             <div className="input-group">
-              <span className="input-group-text bg-light border-0">
+              <span className="input-group-text border-end-0">
                 <i className="bi bi-search text-muted"></i>
               </span>
               <input
                 type="text"
-                className="form-control bg-light border-0"
+                className="form-control border-start-0"
                 placeholder="Search notes or tags..."
                 value={filters.search}
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
@@ -122,7 +122,7 @@ const ExpenseList = ({ onOpenQuickAdd }) => {
           <div className="col-6 col-md-3">
             <input
               type="month"
-              className="form-control bg-light border-0 fw-semibold"
+              className="form-control fw-semibold mono-num"
               value={filters.monthYear}
               onChange={(e) => setFilters({ ...filters, monthYear: e.target.value })}
             />
@@ -130,7 +130,7 @@ const ExpenseList = ({ onOpenQuickAdd }) => {
 
           <div className="col-6 col-md-3">
             <select
-              className="form-select bg-light border-0"
+              className="form-select"
               value={filters.category}
               onChange={(e) => setFilters({ ...filters, category: e.target.value })}
             >
@@ -144,26 +144,27 @@ const ExpenseList = ({ onOpenQuickAdd }) => {
           </div>
 
           <div className="col-12 col-md-2 text-md-end">
-            <div className="fw-bold text-danger fs-5">
+            <div className="fw-bold text-danger fs-5 mono-num">
               ₹{totalSpent.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </div>
-            <div className="small text-muted" style={{ fontSize: '0.75rem' }}>Total in view</div>
+            <div className="small text-muted" style={{ fontSize: '0.72rem' }}>Total in view</div>
           </div>
         </div>
       </div>
 
-      {/* Expenses Table + Mobile Cards */}
+      {/* Expenses Ledger */}
       <div className="fin-card">
         {loading ? (
           <div className="text-center py-5">
-            <div className="spinner-border text-primary" role="status"></div>
+            <div className="spinner-border text-light" role="status"></div>
           </div>
         ) : expenses.length === 0 ? (
           <div className="text-center py-5 text-muted">
-            <i className="bi bi-receipt-cutoff fs-1 text-secondary opacity-50 mb-2 d-block"></i>
-            <p className="mb-2">No expenses found matching the current filters.</p>
+            <i className="bi bi-receipt fs-1 opacity-50 mb-2 d-block"></i>
+            <p className="mb-3 small">No expenses found matching the current filters.</p>
             <button
-              className="btn btn-sm btn-primary rounded-pill px-3"
+              type="button"
+              className="btn btn-sm btn-primary px-3"
               onClick={() => {
                 setSelectedExpense(null);
                 setModalOpen(true);
@@ -174,16 +175,15 @@ const ExpenseList = ({ onOpenQuickAdd }) => {
           </div>
         ) : (
           <>
-            {/* Desktop Table — hidden on mobile */}
             <div className="d-none d-md-block">
               <div className="table-responsive">
-                <table className="table table-hover align-middle">
-                  <thead className="table-light">
+                <table className="ledger-table">
+                  <thead>
                     <tr>
                       <th>Category</th>
                       <th>Note &amp; Tags</th>
                       <th>Date</th>
-                      <th>Payment Method</th>
+                      <th>Method</th>
                       <th className="text-end">Amount</th>
                       <th className="text-end">Actions</th>
                     </tr>
@@ -193,42 +193,42 @@ const ExpenseList = ({ onOpenQuickAdd }) => {
                       <tr key={exp._id}>
                         <td>
                           <div className="d-flex align-items-center gap-2">
-                            <span className="fs-5">{exp.category?.icon || '🏷️'}</span>
+                            <span>{exp.category?.icon || '•'}</span>
                             <span className="fw-semibold text-dark">{exp.category?.name || 'General'}</span>
                           </div>
                         </td>
                         <td>
-                          <div className="fw-normal text-dark">{exp.note || '-'}</div>
+                          <div className="text-dark">{exp.note || '-'}</div>
                           {exp.tags?.length > 0 && (
-                            <div className="d-flex gap-1 mt-1">
+                            <div className="d-flex gap-1 mt-1 flex-wrap">
                               {exp.tags.map((t, i) => (
-                                <span key={i} className="badge bg-light text-secondary border" style={{ fontSize: '0.65rem' }}>
+                                <span key={i} className="ledger-pill mono-num" style={{ fontSize: '0.68rem' }}>
                                   #{t}
                                 </span>
                               ))}
                             </div>
                           )}
                         </td>
-                        <td className="text-muted small">{formatDate(exp.date)}</td>
+                        <td className="text-muted small mono-num">{formatDate(exp.date)}</td>
                         <td>
-                          <span className="badge bg-light text-dark text-capitalize border">
-                            {exp.paymentMethod}
-                          </span>
+                          <span className="ledger-pill text-capitalize">{exp.paymentMethod}</span>
                         </td>
-                        <td className="text-end fw-bold text-danger fs-6">
+                        <td className="text-end fw-bold text-danger mono-num">
                           -₹{exp.amountInRupees?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </td>
                         <td className="text-end">
-                          <div className="btn-group btn-group-sm">
+                          <div className="d-inline-flex gap-1">
                             <button
-                              className="btn btn-outline-secondary"
+                              type="button"
+                              className="btn btn-sm btn-light"
                               onClick={() => handleEdit(exp)}
                               title="Edit"
                             >
                               <i className="bi bi-pencil"></i>
                             </button>
                             <button
-                              className="btn btn-outline-danger"
+                              type="button"
+                              className="btn btn-sm btn-outline-danger"
                               onClick={() => handleDelete(exp._id)}
                               title="Delete"
                             >
@@ -243,56 +243,44 @@ const ExpenseList = ({ onOpenQuickAdd }) => {
               </div>
             </div>
 
-            {/* Mobile Card List — hidden on tablet+ */}
             <div className="d-md-none d-flex flex-column gap-2">
               {expenses.map((exp) => (
-                <div
-                  key={exp._id}
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    borderRadius: '14px',
-                    padding: '14px',
-                    backdropFilter: 'blur(10px)',
-                  }}
-                >
-                  <div className="d-flex justify-content-between align-items-start">
-                    <div className="d-flex align-items-center gap-2">
-                      <span className="fs-4">{exp.category?.icon || '🏷️'}</span>
-                      <div>
-                        <div className="fw-semibold text-light small">{exp.category?.name || 'General'}</div>
-                        <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-                          {exp.note || '-'} • {formatDate(exp.date)}
+                <div key={exp._id} className="mobile-record-card">
+                  <div className="d-flex justify-content-between align-items-start gap-2">
+                    <div className="d-flex align-items-start gap-2 min-w-0">
+                      <span className="fs-5">{exp.category?.icon || '•'}</span>
+                      <div className="min-w-0">
+                        <div className="fw-semibold text-dark small">{exp.category?.name || 'General'}</div>
+                        <div className="text-muted text-truncate" style={{ fontSize: '0.75rem' }}>
+                          {exp.note || '-'} · {formatDate(exp.date)}
                         </div>
-                        {exp.tags?.length > 0 && (
-                          <div className="d-flex gap-1 mt-1 flex-wrap">
-                            {exp.tags.map((t, i) => (
-                              <span key={i} className="badge bg-light text-secondary border" style={{ fontSize: '0.6rem' }}>
-                                #{t}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <div className="text-muted" style={{ fontSize: '0.68rem' }}>
-                          <span className="badge bg-light text-dark text-capitalize border" style={{ fontSize: '0.65rem' }}>
+                        <div className="d-flex gap-1 mt-1 flex-wrap">
+                          <span className="ledger-pill text-capitalize" style={{ fontSize: '0.66rem' }}>
                             {exp.paymentMethod}
                           </span>
+                          {exp.tags?.map((t, i) => (
+                            <span key={i} className="ledger-pill mono-num" style={{ fontSize: '0.64rem' }}>
+                              #{t}
+                            </span>
+                          ))}
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex flex-column align-items-end gap-1">
-                      <span className="fw-bold text-danger small">
+                    <div className="d-flex flex-column align-items-end gap-2 flex-shrink-0">
+                      <span className="fw-bold text-danger small mono-num">
                         -₹{exp.amountInRupees?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                       <div className="d-flex gap-1">
                         <button
-                          className="btn btn-sm btn-outline-secondary p-1"
+                          type="button"
+                          className="btn btn-sm btn-light p-1"
                           onClick={() => handleEdit(exp)}
                           style={{ minHeight: '32px', minWidth: '32px' }}
                         >
                           <i className="bi bi-pencil"></i>
                         </button>
                         <button
+                          type="button"
                           className="btn btn-sm btn-outline-danger p-1"
                           onClick={() => handleDelete(exp._id)}
                           style={{ minHeight: '32px', minWidth: '32px' }}
