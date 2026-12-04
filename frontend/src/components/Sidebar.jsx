@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import finappLogo from '../assets/finapp-logo.png';
 
 const Sidebar = ({ isOpen, showMobile, onClose, onCloseMobile }) => {
   const { logout, user } = useAuth();
@@ -46,15 +47,19 @@ const Sidebar = ({ isOpen, showMobile, onClose, onCloseMobile }) => {
       </button>
 
       <Link to="/" className="sidebar-brand" onClick={handleClose}>
-        <span className="sidebar-brand-mark">
-          <i className="bi bi-wallet2"></i>
-        </span>
+        <img
+          src={finappLogo}
+          alt="FinApp logo"
+          style={{ width: '34px', height: '34px', display: 'block', flexShrink: 0 }}
+        />
         <div>
-          <div className="sidebar-brand-title">FinApp</div>
-          <div className="sidebar-brand-sub">Personal Ledger</div>
+          <div className="sidebar-brand-title">
+            FinApp<span style={{ color: '#10f2a0' }}>.</span>
+          </div>
+          <div className="sidebar-brand-sub">Smart Ledger</div>
         </div>
         {user?.isDemo && (
-          <span className="badge ms-auto bg-warning text-dark" style={{ fontSize: '0.62rem' }}>
+          <span className="badge ms-auto bg-warning text-dark" style={{ fontSize: '0.6rem' }}>
             DEMO
           </span>
         )}
@@ -68,17 +73,17 @@ const Sidebar = ({ isOpen, showMobile, onClose, onCloseMobile }) => {
         {manageItems.map(renderLink)}
       </nav>
 
-      <div className="p-3" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+      <div className="p-3" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
         <button
           type="button"
-          className="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2"
+          className="sidebar-logout-btn"
           onClick={() => {
             if (handleClose) handleClose();
             logout();
           }}
         >
           <i className="bi bi-box-arrow-right"></i>
-          <span>Sign Out</span>
+          <span>Logout</span>
         </button>
       </div>
     </aside>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import finappLogo from '../../assets/finapp-logo.png';
 import './Welcome.css';
 
 const Welcome = () => {
@@ -33,9 +34,11 @@ const Welcome = () => {
         {/* Left: Editorial Overview */}
         <div className="welcome-editorial">
           <div className="welcome-wordmark">
-            <span className="welcome-wordmark-mark">
-              <i className="bi bi-wallet2"></i>
-            </span>
+            <img
+              src={finappLogo}
+              alt="FinApp logo"
+              style={{ width: '32px', height: '32px', display: 'block', flexShrink: 0 }}
+            />
             <span>FinApp</span>
           </div>
 

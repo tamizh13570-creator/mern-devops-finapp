@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import finappLogo from '../../assets/finapp-logo.png';
+import './Login.css';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
@@ -44,120 +47,158 @@ const Login = () => {
   };
 
   return (
-    <div className="d-flex align-items-start align-items-sm-center justify-content-center min-vh-100 p-3">
-      <div
-        className="card p-4 p-md-5"
-        style={{ width: '100%', maxWidth: '440px' }}
-      >
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <Link
-            to="/welcome"
-            className="text-muted small text-decoration-none d-inline-flex align-items-center gap-1"
-          >
-            <i className="bi bi-arrow-left"></i>
-            <span>Back</span>
-          </Link>
-          <span className="ledger-pill">
-            <i className="bi bi-shield-lock text-primary"></i> FinApp
-          </span>
-        </div>
-
-        <div className="mb-4">
-          <h3 className="fw-bold mb-1" style={{ letterSpacing: '-0.025em' }}>Sign in</h3>
-          <p className="text-muted small mb-0">Enter your credentials to open your ledger</p>
-        </div>
-
-        {error && (
-          <div className="alert alert-danger py-2 small d-flex align-items-center gap-2 mb-3" role="alert">
-            <i className="bi bi-exclamation-triangle-fill"></i>
-            <div>{error}</div>
+    <div className="login-page">
+      {/* Left Panel: Brand & Sample Ledger */}
+      <aside className="login-left-panel" aria-label="FinApp overview">
+        <div className="login-left-block login-left-block--brand">
+          <div className="login-brand">
+            <img
+              src={finappLogo}
+              alt="FinApp logo"
+              className="login-brand-logo"
+            />
+            <span>FinApp</span>
           </div>
-        )}
+        </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label className="form-label small fw-semibold">Email Address</label>
-            <div className="input-group">
-              <span className="input-group-text border-end-0">
-                <i className="bi bi-envelope text-muted"></i>
-              </span>
+        <div className="login-left-block login-left-block--hero">
+          <h1 className="login-hero-heading">
+            Every rupee,
+            <br />
+            accounted for.
+          </h1>
+          <p className="login-hero-subtext">
+            Your personal finance ledger: income and spending in one clear place.
+          </p>
+        </div>
+
+        <div className="login-left-block login-left-block--ledger">
+          <div className="login-ledger-card" aria-hidden="true">
+            <div className="login-ledger-header">
+              <span>Sample ledger</span>
+              <span>Amount</span>
+            </div>
+            <div className="login-ledger-row login-ledger-row--1">
+              <span>Salary</span>
+              <span className="login-ledger-amount login-ledger-amount--income">+ ₹50,000</span>
+            </div>
+            <div className="login-ledger-row login-ledger-row--2">
+              <span>Rent</span>
+              <span className="login-ledger-amount">− ₹14,000</span>
+            </div>
+            <div className="login-ledger-row login-ledger-row--3">
+              <span>Groceries</span>
+              <span className="login-ledger-amount">− ₹3,200</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Right Panel: Sign-in Form */}
+      <main className="login-right-panel">
+        <div className="login-topbar">
+          <Link to="/welcome" className="login-back-link">
+            ← Back
+          </Link>
+        </div>
+
+        <div className="login-form-container">
+          <div className="login-header login-stagger login-stagger--1">
+            <h2 className="login-heading">Welcome back</h2>
+            <p className="login-subtext">Sign in to open your ledger.</p>
+          </div>
+
+          {error && (
+            <div className="login-error" role="alert">
+              <i className="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form className="login-form" onSubmit={handleSubmit}>
+            <div className="login-field login-stagger login-stagger--2">
+              <label htmlFor="login-email" className="login-label">
+                Email address
+              </label>
               <input
+                id="login-email"
                 type="email"
-                className="form-control border-start-0"
+                className="login-input"
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                style={{ fontSize: '15px' }}
+                autoComplete="email"
               />
             </div>
-          </div>
 
-          <div className="mb-4">
-            <label className="form-label small fw-semibold">Password</label>
-            <div className="input-group">
-              <span className="input-group-text border-end-0">
-                <i className="bi bi-lock text-muted"></i>
-              </span>
-              <input
-                type="password"
-                className="form-control border-start-0"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                style={{ fontSize: '15px' }}
-              />
+            <div className="login-field login-stagger login-stagger--3">
+              <label htmlFor="login-password" className="login-label">
+                Password
+              </label>
+              <div className="login-input-wrap">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="login-input login-input--password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="login-password-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
             </div>
+
+            <button
+              type="submit"
+              className="login-btn-primary login-stagger login-stagger--4"
+              disabled={loading || demoLoading}
+            >
+              {loading ? (
+                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              ) : (
+                'Sign in'
+              )}
+            </button>
+          </form>
+
+          <div className="login-divider login-stagger login-stagger--5">
+            <span>or</span>
           </div>
 
           <button
-            type="submit"
-            className="btn btn-primary w-100 py-2 fw-semibold mb-3"
-            style={{ minHeight: '44px' }}
-            disabled={loading || demoLoading}
+            type="button"
+            className="login-btn-demo login-stagger login-stagger--6"
+            onClick={handleDemoLogin}
+            disabled={demoLoading || loading}
           >
-            {loading ? (
-              <span className="spinner-border spinner-border-sm"></span>
+            {demoLoading ? (
+              <>
+                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span>Entering Demo Mode...</span>
+              </>
             ) : (
-              'Sign In'
+              'Continue as demo user'
             )}
           </button>
-        </form>
 
-        <div className="d-flex align-items-center gap-2 my-3">
-          <hr className="flex-grow-1 m-0" style={{ borderColor: 'rgba(255,255,255,0.1)' }} />
-          <span className="small text-muted" style={{ fontSize: '0.72rem', letterSpacing: '0.06em' }}>OR</span>
-          <hr className="flex-grow-1 m-0" style={{ borderColor: 'rgba(255,255,255,0.1)' }} />
+          <p className="login-register-row login-stagger login-stagger--7">
+            Don't have an account?{' '}
+            <Link to="/register" className="login-register-link">
+              Create an account
+            </Link>
+          </p>
         </div>
-
-        <button
-          type="button"
-          className="btn btn-outline-success w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 mb-4"
-          style={{ minHeight: '44px' }}
-          onClick={handleDemoLogin}
-          disabled={demoLoading || loading}
-        >
-          {demoLoading ? (
-            <>
-              <span className="spinner-border spinner-border-sm"></span>
-              <span>Entering Demo Mode...</span>
-            </>
-          ) : (
-            <>
-              <i className="bi bi-play-circle"></i>
-              <span>Continue as Demo User</span>
-            </>
-          )}
-        </button>
-
-        <div className="text-center small text-muted">
-          Don't have an account?{' '}
-          <Link to="/register" className="fw-semibold text-primary text-decoration-none">
-            Create an account
-          </Link>
-        </div>
-      </div>
+      </main>
     </div>
   );
 };

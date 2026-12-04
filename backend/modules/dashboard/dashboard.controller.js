@@ -2,6 +2,7 @@ const Expense = require('../expenses/expense.model');
 const Income = require('../income/income.model');
 const Budget = require('../budgets/budget.model');
 const budgetService = require('../budgets/budget.service');
+const categoryService = require('../categories/category.service');
 const { parseMonthYear, getCurrentMonthYear, fromSmallestUnit } = require('../../utils/helpers');
 const mongoose = require('mongoose');
 
@@ -33,8 +34,10 @@ exports.getDashboardData = async (req, res, next) => {
     const savings = totalIncome - totalSpent;
     const savingsRate = totalIncome > 0 ? Math.round((savings / totalIncome) * 100) : 0;
 
+    const colorOverrides = await categoryService.getUserColorOverrides(userId);
+
     // 3. Category Breakdown for Pie Chart
-    const categoryBreakdown = await Expense.aggregate([
+    const rawCategoryBreakdown = await Expense.aggregate([
       { $match: { userId: userObjectId, date: { $gte: startDate, $lte: endDate } } },
       {
         $group: {
@@ -64,6 +67,14 @@ exports.getDashboardData = async (req, res, next) => {
       },
       { $sort: { amount: -1 } },
     ]);
+
+    const categoryBreakdown = rawCategoryBreakdown.map((item) => {
+      const catId = item.categoryId?.toString();
+      return {
+        ...item,
+        color: (catId && colorOverrides[catId]) || item.color,
+      };
+    });
 
     // 4. Last 6 Months Trend (Income vs Expense) — single aggregation per collection
     const now = new Date(startDate);
@@ -123,16 +134,19 @@ exports.getDashboardData = async (req, res, next) => {
       .lean();
 
     const combinedRecent = [
-      ...recentExpenses.map((e) => ({
-        _id: e._id,
-        type: 'expense',
-        title: e.category?.name || 'Expense',
-        subtitle: e.note || e.paymentMethod,
-        icon: e.category?.icon || '💸',
-        color: e.category?.color || '#dc3545',
-        amount: fromSmallestUnit(e.amount),
-        date: e.date,
-      })),
+      ...recentExpenses.map((e) => {
+        const catId = e.category?._id?.toString();
+        return {
+          _id: e._id,
+          type: 'expense',
+          title: e.category?.name || 'Expense',
+          subtitle: e.note || e.paymentMethod,
+          icon: e.category?.icon || '💸',
+          color: (catId && colorOverrides[catId]) || e.category?.color || '#dc3545',
+          amount: fromSmallestUnit(e.amount),
+          date: e.date,
+        };
+      }),
       ...recentIncomes.map((i) => ({
         _id: i._id,
         type: 'income',

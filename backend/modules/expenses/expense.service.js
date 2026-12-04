@@ -1,6 +1,7 @@
 const Expense = require('./expense.model');
 const Budget = require('../budgets/budget.model');
 const Notification = require('../notifications/notification.model');
+const categoryService = require('../categories/category.service');
 const { paginateQuery, buildSortObject, parseMonthYear, toSmallestUnit, fromSmallestUnit, getCurrentMonthYear } = require('../../utils/helpers');
 
 class ExpenseService {
@@ -135,33 +136,36 @@ class ExpenseService {
     const target = monthYear || getCurrentMonthYear();
     const { startDate, endDate } = parseMonthYear(target);
 
-    const summary = await Expense.aggregate([
-      { $match: { userId: require('mongoose').Types.ObjectId.createFromHexString(userId.toString()), date: { $gte: startDate, $lte: endDate } } },
-      {
-        $group: {
-          _id: '$category',
-          total: { $sum: '$amount' },
-          count: { $sum: 1 },
+    const [summary, colorOverrides] = await Promise.all([
+      Expense.aggregate([
+        { $match: { userId: require('mongoose').Types.ObjectId.createFromHexString(userId.toString()), date: { $gte: startDate, $lte: endDate } } },
+        {
+          $group: {
+            _id: '$category',
+            total: { $sum: '$amount' },
+            count: { $sum: 1 },
+          },
         },
-      },
-      {
-        $lookup: {
-          from: 'categories',
-          localField: '_id',
-          foreignField: '_id',
-          as: 'category',
+        {
+          $lookup: {
+            from: 'categories',
+            localField: '_id',
+            foreignField: '_id',
+            as: 'category',
+          },
         },
-      },
-      { $unwind: { path: '$category', preserveNullAndEmptyArrays: true } },
-      {
-        $project: {
-          category: { _id: 1, name: 1, icon: 1, color: 1 },
-          total: 1,
-          totalInRupees: { $divide: ['$total', 100] },
-          count: 1,
+        { $unwind: { path: '$category', preserveNullAndEmptyArrays: true } },
+        {
+          $project: {
+            category: { _id: 1, name: 1, icon: 1, color: 1 },
+            total: 1,
+            totalInRupees: { $divide: ['$total', 100] },
+            count: 1,
+          },
         },
-      },
-      { $sort: { total: -1 } },
+        { $sort: { total: -1 } },
+      ]),
+      categoryService.getUserColorOverrides(userId),
     ]);
 
     const grandTotal = summary.reduce((acc, item) => acc + item.total, 0);
@@ -170,6 +174,7 @@ class ExpenseService {
       monthYear: target,
       categories: summary.map((s) => ({
         ...s,
+        category: categoryService.applyColorOverride(s.category, colorOverrides),
         percentage: grandTotal > 0 ? Math.round((s.total / grandTotal) * 100) : 0,
       })),
       grandTotal,

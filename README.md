@@ -252,10 +252,17 @@ To ensure security and sandbox integrity, the Demo User account operates with ex
 
 Run the entire application stack (MongoDB + Express backend + React frontend) with a single command:
 
-\`\`\`bash
-*# From the project root*
+```bash
+# From the project root
 docker-compose up --build
-\`\`\`
+
+# Auto-rebuild/restart containers whenever project files change (run once)
+docker-compose up --build --watch
+# or: npm run docker:watch
+
+# Instant live hot-reload inside Docker (fastest for UI/API development)
+npm run docker:dev
+```
 
 **### What Docker Compose Launches**
 1\. \`finapp-mongodb\` (MongoDB 7.0 database with persistent volume \`mongodb_data\`)

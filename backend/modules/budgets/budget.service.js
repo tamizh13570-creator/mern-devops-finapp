@@ -1,5 +1,6 @@
 const Budget = require('./budget.model');
 const Expense = require('../expenses/expense.model');
+const categoryService = require('../categories/category.service');
 const { parseMonthYear, getCurrentMonthYear, toSmallestUnit, fromSmallestUnit } = require('../../utils/helpers');
 
 class BudgetService {
@@ -45,7 +46,10 @@ class BudgetService {
   async getBudgets(userId, monthYear = getCurrentMonthYear()) {
     const { startDate, endDate } = parseMonthYear(monthYear);
 
-    const budgets = await Budget.find({ userId, monthYear }).populate('category', 'name icon color');
+    const [budgets, colorOverrides] = await Promise.all([
+      Budget.find({ userId, monthYear }).populate('category', 'name icon color'),
+      categoryService.getUserColorOverrides(userId),
+    ]);
 
     // Aggregate expenses for this month per category
     const expensesPerCategory = await Expense.aggregate([
@@ -81,7 +85,7 @@ class BudgetService {
 
       return {
         _id: b._id,
-        category: b.category,
+        category: categoryService.applyColorOverride(b.category, colorOverrides),
         monthYear: b.monthYear,
         budgetAmount: fromSmallestUnit(budgetAmount),
         spent: fromSmallestUnit(spentPaise),
@@ -119,9 +123,11 @@ class BudgetService {
     if (percentage >= 100) status = 'exceeded';
     else if (percentage >= budget.alertAt) status = 'warning';
 
+    const colorOverrides = await categoryService.getUserColorOverrides(budget.userId);
+
     return {
       _id: budget._id,
-      category: budget.category,
+      category: categoryService.applyColorOverride(budget.category, colorOverrides),
       monthYear: budget.monthYear,
       budgetAmount: fromSmallestUnit(budget.amount),
       spent: fromSmallestUnit(spentPaise),

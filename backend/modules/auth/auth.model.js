@@ -70,6 +70,11 @@ const userSchema = new mongoose.Schema(
       enum: ['user', 'admin', 'demo'],
       default: 'user',
     },
+    categoryColors: {
+      type: Map,
+      of: String,
+      default: {},
+    },
   },
   {
     timestamps: true,

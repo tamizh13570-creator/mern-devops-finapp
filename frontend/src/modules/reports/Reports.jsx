@@ -127,19 +127,19 @@ const Reports = () => {
           </div>
           <div className="col-lg-6">
             <div className="row g-2">
-              <div className="col-4">
+              <div className="col-12 col-sm-4">
                 <div className="p-3 rounded-3" style={{ background: '#171a23', border: '1px solid rgba(255,255,255,0.07)' }}>
                   <div className="kpi-label mb-1">Income</div>
                   <div className="fw-bold text-success fs-6 mono-num">₹{data?.totalIncome?.toLocaleString('en-IN') || 0}</div>
                 </div>
               </div>
-              <div className="col-4">
+              <div className="col-12 col-sm-4">
                 <div className="p-3 rounded-3" style={{ background: '#171a23', border: '1px solid rgba(255,255,255,0.07)' }}>
                   <div className="kpi-label mb-1">Expenses</div>
                   <div className="fw-bold text-danger fs-6 mono-num">₹{data?.totalExpense?.toLocaleString('en-IN') || 0}</div>
                 </div>
               </div>
-              <div className="col-4">
+              <div className="col-12 col-sm-4">
                 <div className="p-3 rounded-3" style={{ background: '#171a23', border: '1px solid rgba(255,255,255,0.07)' }}>
                   <div className="kpi-label mb-1">Savings</div>
                   <div className="fw-bold text-dark fs-6 mono-num">₹{data?.netSavings?.toLocaleString('en-IN') || 0}</div>

@@ -6,7 +6,10 @@
     "start:backend": "npm --prefix backend start",
     "start:frontend": "npm --prefix frontend start",
     "seed:backend": "npm --prefix backend run seed",
-    "build:frontend": "npm --prefix frontend run build"
+    "build:frontend": "npm --prefix frontend run build",
+    "docker:watch": "docker-compose up --build --watch",
+    "docker:dev": "docker-compose -f docker-compose.yml -f docker-compose.dev.yml up --build",
+    "docker:down": "docker-compose down"
   },
   "keywords": [
     "finance",

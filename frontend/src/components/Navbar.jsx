@@ -1,27 +1,61 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
 
+const formatNotifTime = (dateStr) => {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  const diffMs = Date.now() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins} minute${diffMins === 1 ? '' : 's'} ago`;
+
+  const now = new Date();
+  const isToday = date.toDateString() === now.toDateString();
+  const timePart = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  if (isToday) return `Today ${timePart}`;
+
+  const weekday = date.toLocaleDateString([], { weekday: 'long' });
+  return `${weekday} ${timePart}`;
+};
+
+const getNotifIcon = (type) => {
+  switch (type) {
+    case 'budget_alert':
+    case 'budget':
+      return 'bi-pie-chart';
+    case 'recurring':
+      return 'bi-arrow-repeat';
+    case 'security':
+      return 'bi-shield-check';
+    case 'system':
+      return 'bi-laptop';
+    default:
+      return 'bi-bell';
+  }
+};
+
 const Navbar = ({ isSidebarOpen = false, onToggleSidebar, onToggleMobile, onOpenQuickAdd }) => {
   const { user, logout, updateUser } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showAllNotifs, setShowAllNotifs] = useState(false);
+  const [alertsEnabled, setAlertsEnabled] = useState(() => {
+    const saved = localStorage.getItem('finapp_alerts_enabled');
+    return saved === null ? true : saved === 'true';
+  });
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [refreshing, setRefreshing] = useState(false);
 
   const fileInputRef = useRef(null);
   const userDropdownRef = useRef(null);
   const notifDropdownRef = useRef(null);
   const handleToggle = onToggleSidebar || onToggleMobile;
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
@@ -43,7 +77,15 @@ const Navbar = ({ isSidebarOpen = false, onToggleSidebar, onToggleMobile, onOpen
   useEffect(() => {
     fetchNotifications();
     const interval = setInterval(fetchNotifications, 30000);
-    return () => clearInterval(interval);
+    const syncAlerts = () => {
+      const saved = localStorage.getItem('finapp_alerts_enabled');
+      setAlertsEnabled(saved === null ? true : saved === 'true');
+    };
+    window.addEventListener('finapp:alerts-changed', syncAlerts);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('finapp:alerts-changed', syncAlerts);
+    };
   }, []);
 
   const fetchNotifications = async () => {
@@ -74,19 +116,31 @@ const Navbar = ({ isSidebarOpen = false, onToggleSidebar, onToggleMobile, onOpen
 
   const avatarSrc = getAvatarUrl(user?.avatar);
 
-  const formattedDate = currentTime.toLocaleDateString(undefined, {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+  const toggleAlerts = () => {
+    setAlertsEnabled((prev) => {
+      const next = !prev;
+      localStorage.setItem('finapp_alerts_enabled', String(next));
+      window.dispatchEvent(new Event('finapp:alerts-changed'));
+      return next;
+    });
+  };
 
-  const formattedTime = currentTime.toLocaleTimeString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true,
-  });
+  const handleNavigateMenu = (path) => {
+    setShowUserMenu(false);
+    navigate(path);
+  };
+
+  const handleRefreshData = async () => {
+    setRefreshing(true);
+    await fetchNotifications();
+    setTimeout(() => {
+      setRefreshing(false);
+      setShowUserMenu(false);
+      window.location.reload();
+    }, 250);
+  };
+
+  const visibleNotifications = showAllNotifs ? notifications : notifications.slice(0, 5);
 
   const handlePickImage = () => {
     if (fileInputRef.current) {
@@ -137,25 +191,27 @@ const Navbar = ({ isSidebarOpen = false, onToggleSidebar, onToggleMobile, onOpen
 
   return (
     <header className="top-navbar">
-      <div className="d-flex align-items-center gap-2 gap-sm-3">
+      <div className="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
         {/* Menu Toggle Button */}
         <button
           type="button"
-          className="btn btn-light d-flex align-items-center gap-2 px-3 py-1 fw-semibold"
+          className="btn btn-light d-flex align-items-center gap-2 px-2 px-sm-3 py-1 fw-semibold flex-shrink-0"
           onClick={handleToggle}
           aria-label="Toggle navigation menu"
           aria-expanded={isSidebarOpen}
           style={{ minHeight: '38px' }}
         >
           <i className={`bi ${isSidebarOpen ? 'bi-x-lg' : 'bi-list'}`}></i>
-          <span>Menu</span>
+          <span className="nav-menu-label">Menu</span>
         </button>
 
-        <div className="d-flex align-items-center gap-2">
-          <span className="small text-muted d-none d-sm-inline">Signed in as</span>
-          <strong className="small text-dark">{user?.name || 'User'}</strong>
+        <div className="d-flex align-items-center gap-2 min-w-0">
+          <span className="small text-muted d-none d-sm-inline flex-shrink-0">Signed in as</span>
+          <strong className="small text-dark text-truncate" style={{ maxWidth: '140px' }}>
+            {user?.name || 'User'}
+          </strong>
           {user?.isDemo && (
-            <span className="badge bg-warning text-dark fw-semibold" style={{ fontSize: '0.65rem' }}>
+            <span className="badge bg-warning text-dark fw-semibold d-none d-sm-inline-block" style={{ fontSize: '0.65rem' }}>
               DEMO
             </span>
           )}
@@ -177,70 +233,121 @@ const Navbar = ({ isSidebarOpen = false, onToggleSidebar, onToggleMobile, onOpen
         <div className="dropdown position-relative" ref={notifDropdownRef}>
           <button
             type="button"
-            className="btn btn-light position-relative p-0 d-flex align-items-center justify-content-center"
+            className={`nav-bell-btn${showDropdown ? ' active' : ''}`}
             onClick={() => {
+              setShowUserMenu(false);
               setShowDropdown(!showDropdown);
               if (!showDropdown && unreadCount > 0) markAllAsRead();
             }}
-            style={{ width: '38px', height: '38px' }}
             aria-label="Notifications"
           >
-            <i className="bi bi-bell"></i>
-            {unreadCount > 0 && (
-              <span
-                className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                style={{ fontSize: '0.65rem' }}
-              >
-                {unreadCount}
-              </span>
+            <i className="bi bi-bell fs-6"></i>
+            {alertsEnabled && (unreadCount > 0 || notifications.some((n) => !n.isRead)) && (
+              <span className="nav-bell-dot" aria-hidden="true"></span>
             )}
           </button>
 
           {showDropdown && (
-            <div
-              className="dropdown-menu dropdown-menu-end show p-0"
-              style={{
-                width: '320px',
-                maxWidth: 'calc(100vw - 32px)',
-                position: 'absolute',
-                top: '46px',
-                right: '0',
-                zIndex: 1050,
-              }}
-            >
-              <div
-                className="p-3 d-flex justify-content-between align-items-center"
-                style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}
-              >
-                <span className="fw-semibold small text-dark">Notifications</span>
+            <div className="obsidian-popover-card notif-popover">
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <h5 className="fw-bold mb-0 text-white" style={{ fontSize: '1.15rem', letterSpacing: '-0.02em' }}>
+                  Notifications
+                </h5>
                 {unreadCount > 0 && (
-                  <span className="badge bg-danger">{unreadCount} new</span>
+                  <span
+                    className="badge rounded-pill mono-num"
+                    style={{ background: 'rgba(216, 255, 0, 0.16)', color: '#d8ff00', fontSize: '0.7rem' }}
+                  >
+                    {unreadCount} new
+                  </span>
                 )}
               </div>
-              <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
-                {notifications.length === 0 ? (
-                  <div className="p-4 text-center text-muted small">
-                    <i className="bi bi-check2-circle fs-4 text-primary d-block mb-1"></i>
-                    No new notifications.
+
+              <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                {!alertsEnabled ? (
+                  <div className="notif-item-row">
+                    <div className="notif-lime-badge">
+                      <i className="bi bi-bell-slash"></i>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-white small" style={{ lineHeight: 1.4 }}>
+                        Alerts are currently paused. Turn on the switch below to resume notifications.
+                      </div>
+                      <div className="text-muted mt-1" style={{ fontSize: '0.72rem' }}>
+                        Paused
+                      </div>
+                    </div>
+                  </div>
+                ) : notifications.length === 0 ? (
+                  <div className="notif-item-row">
+                    <div className="notif-lime-badge">
+                      <i className="bi bi-check2-circle"></i>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-white small" style={{ lineHeight: 1.4 }}>
+                        You’re all caught up! Budget alerts and recurring activity will appear here.
+                      </div>
+                      <div className="text-muted mt-1" style={{ fontSize: '0.72rem' }}>
+                        Just now
+                      </div>
+                    </div>
                   </div>
                 ) : (
-                  notifications.map((n) => (
-                    <div
-                      key={n._id}
-                      className="p-3"
-                      style={{
-                        borderBottom: '1px solid rgba(255,255,255,0.06)',
-                        background: !n.isRead ? 'rgba(16, 185, 129, 0.06)' : 'transparent',
-                      }}
-                    >
-                      <div className="fw-semibold small text-dark">{n.title}</div>
-                      <div className="small text-muted">{n.message}</div>
-                      <div className="text-end text-muted mono-num mt-1" style={{ fontSize: '0.7rem' }}>
-                        {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  visibleNotifications.map((n) => (
+                    <div key={n._id} className="notif-item-row">
+                      <div className="notif-lime-badge">
+                        <i className={`bi ${getNotifIcon(n.type)}`}></i>
+                      </div>
+                      <div className="min-w-0 flex-grow-1">
+                        <div className="text-white" style={{ fontSize: '0.84rem', lineHeight: 1.38 }}>
+                          {n.message || n.title}
+                        </div>
+                        <div className="text-muted mt-1" style={{ fontSize: '0.72rem' }}>
+                          {formatNotifTime(n.createdAt)}
+                        </div>
                       </div>
                     </div>
                   ))
                 )}
+              </div>
+
+              {notifications.length > 5 && alertsEnabled && (
+                <div className="mt-2 pt-1">
+                  <button
+                    type="button"
+                    className="notif-view-all-btn"
+                    onClick={() => setShowAllNotifs((prev) => !prev)}
+                  >
+                    {showAllNotifs ? 'Show Fewer Notifications' : 'View All Notifications'}
+                  </button>
+                </div>
+              )}
+
+              <div
+                className="mt-3 pt-3 d-flex align-items-center justify-content-between gap-2"
+                style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}
+              >
+                <div className="d-flex align-items-center gap-2 min-w-0">
+                  <div className="notif-lime-badge" style={{ width: '34px', height: '34px', fontSize: '0.9rem' }}>
+                    <i className="bi bi-megaphone"></i>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="fw-semibold text-white small">Alerts</div>
+                    <div className="text-muted text-truncate" style={{ fontSize: '0.7rem' }}>
+                      Last activities, New updates
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={alertsEnabled}
+                  aria-label="Toggle alerts"
+                  className={`violet-switch${alertsEnabled ? ' on' : ''}`}
+                  onClick={toggleAlerts}
+                >
+                  <span className="violet-switch-thumb" />
+                </button>
               </div>
             </div>
           )}
@@ -250,163 +357,166 @@ const Navbar = ({ isSidebarOpen = false, onToggleSidebar, onToggleMobile, onOpen
         <div className="dropdown position-relative" ref={userDropdownRef}>
           <button
             type="button"
-            className="rounded-circle p-0 border-0 d-flex align-items-center justify-content-center"
-            onClick={() => setShowUserMenu(!showUserMenu)}
-            style={{
-              width: '38px',
-              height: '38px',
-              cursor: 'pointer',
-              background: 'transparent',
-              outline: 'none',
+            className="nav-profile-trigger"
+            onClick={() => {
+              setShowDropdown(false);
+              setShowUserMenu(!showUserMenu);
             }}
             aria-label="User profile details"
+            aria-expanded={showUserMenu}
           >
             {avatarSrc ? (
               <img
                 src={avatarSrc}
                 alt={user?.name || 'User'}
-                className="rounded-circle object-fit-cover"
+                className="rounded-circle object-fit-cover flex-shrink-0"
                 style={{
-                  width: '38px',
-                  height: '38px',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  width: '40px',
+                  height: '40px',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
                 }}
               />
             ) : (
               <div
-                className="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                className="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
                 style={{
-                  width: '38px',
-                  height: '38px',
-                  fontSize: '0.9rem',
+                  width: '40px',
+                  height: '40px',
+                  fontSize: '0.95rem',
                   background: '#171a23',
-                  color: '#10b981',
-                  border: '1px solid rgba(16, 185, 129, 0.4)',
+                  color: '#d8ff00',
+                  border: '1px solid rgba(216, 255, 0, 0.35)',
                 }}
               >
                 {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
               </div>
             )}
+
+            <div className="d-none d-sm-block min-w-0" style={{ maxWidth: '140px' }}>
+              <div className="fw-semibold text-white text-truncate" style={{ fontSize: '0.88rem', lineHeight: 1.2 }}>
+                {user?.name || 'User'}
+              </div>
+              <div className="text-muted text-truncate" style={{ fontSize: '0.72rem', lineHeight: 1.2 }}>
+                {user?.email || 'FinApp Ledger'}
+              </div>
+            </div>
+
+            <span className="nav-profile-chevron">
+              <i className={`bi ${showUserMenu ? 'bi-chevron-up' : 'bi-chevron-down'}`}></i>
+            </span>
           </button>
 
           {showUserMenu && (
-            <div
-              className="user-profile-dropdown"
-              style={{
-                position: 'absolute',
-                top: '46px',
-                right: '0',
-                width: '300px',
-                maxWidth: 'calc(100vw - 32px)',
-                background: '#11131a',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-                borderRadius: '16px',
-                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
-                padding: '20px',
-                zIndex: 1060,
-                color: '#f4f4f5',
-              }}
-            >
-              <div className="d-flex flex-column align-items-center text-center mb-3">
-                <div
-                  className="position-relative mb-2"
-                  style={{ cursor: 'pointer' }}
-                  onClick={handlePickImage}
-                  title="Choose profile photo"
-                >
-                  {avatarSrc ? (
-                    <img
-                      src={avatarSrc}
-                      alt="Profile Avatar"
-                      className="rounded-circle object-fit-cover"
-                      style={{
-                        width: '72px',
-                        height: '72px',
-                        border: '2px solid rgba(16, 185, 129, 0.6)',
-                      }}
-                    />
-                  ) : (
-                    <div
-                      className="rounded-circle d-flex align-items-center justify-content-center fw-bold"
-                      style={{
-                        width: '72px',
-                        height: '72px',
-                        fontSize: '1.8rem',
-                        background: '#171a23',
-                        color: '#10b981',
-                        border: '2px solid rgba(16, 185, 129, 0.4)',
-                      }}
-                    >
-                      {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
-                    </div>
-                  )}
-
-                  <div
-                    className="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center"
-                    style={{
-                      width: '24px',
-                      height: '24px',
-                      fontSize: '0.72rem',
-                      background: '#f4f4f5',
-                      color: '#090a0f',
-                      border: '2px solid #11131a',
-                    }}
-                  >
-                    <i className="bi bi-camera-fill"></i>
+            <div className="obsidian-popover-card profile-popover">
+              <div
+                className="d-flex align-items-center justify-content-between gap-2 pb-3 mb-3"
+                style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}
+              >
+                <div className="min-w-0">
+                  <div className="fw-bold text-white text-truncate" style={{ fontSize: '1.05rem' }}>
+                    {user?.name || 'User'}
+                  </div>
+                  <div className="text-muted text-truncate" style={{ fontSize: '0.8rem' }}>
+                    {user?.email || 'user@finapp.com'}
                   </div>
                 </div>
 
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileChange}
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                />
+                <button
+                  type="button"
+                  onClick={handlePickImage}
+                  disabled={uploadingPhoto}
+                  title="Change profile photo"
+                  aria-label="Change profile photo"
+                  className="btn btn-sm p-0 d-flex align-items-center justify-content-center flex-shrink-0"
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '10px',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    color: '#d4d4d8',
+                  }}
+                >
+                  <i className={`bi ${uploadingPhoto ? 'bi-hourglass-split' : 'bi-camera'}`}></i>
+                </button>
+              </div>
+
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                accept="image/*"
+                style={{ display: 'none' }}
+              />
+
+              <div className="d-flex flex-column gap-1 mb-3">
+                <button
+                  type="button"
+                  className={`profile-menu-item${location.pathname === '/settings' ? ' active' : ''}`}
+                  onClick={() => handleNavigateMenu('/settings')}
+                >
+                  <i className="bi bi-person"></i>
+                  <span>Account</span>
+                </button>
 
                 <button
                   type="button"
-                  className="btn btn-sm btn-link text-decoration-none p-0 mb-2"
-                  onClick={handlePickImage}
-                  disabled={uploadingPhoto}
-                  style={{ color: '#10b981', fontSize: '0.78rem' }}
+                  className={`profile-menu-item${location.pathname === '/budgets' ? ' active' : ''}`}
+                  onClick={() => handleNavigateMenu('/budgets')}
                 >
-                  {uploadingPhoto ? 'Saving Photo...' : 'Change Photo'}
+                  <i className="bi bi-life-preserver"></i>
+                  <span>Budgets &amp; Alerts</span>
                 </button>
 
-                <h6 className="fw-bold mb-0 text-dark">{user?.name || 'User'}</h6>
-                <span className="text-muted small text-truncate d-block w-100" style={{ fontSize: '0.78rem' }}>
-                  {user?.email || 'user@finapp.com'}
-                </span>
-              </div>
+                <button
+                  type="button"
+                  className={`profile-menu-item${location.pathname === '/categories' ? ' active' : ''}`}
+                  onClick={() => handleNavigateMenu('/categories')}
+                >
+                  <i className="bi bi-heart"></i>
+                  <span>Categories</span>
+                </button>
 
-              <div
-                className="p-2 px-3 rounded-3 mb-3"
-                style={{
-                  background: '#171a23',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                }}
-              >
-                <div className="d-flex align-items-center justify-content-between mb-1">
-                  <span className="text-muted small">Date</span>
-                  <strong className="text-dark small mono-num">{formattedDate}</strong>
-                </div>
-                <div className="d-flex align-items-center justify-content-between">
-                  <span className="text-muted small">Time</span>
-                  <strong className="text-dark small mono-num">{formattedTime}</strong>
-                </div>
+                {user?.isDemo ? (
+                  <button
+                    type="button"
+                    className={`profile-menu-item${location.pathname === '/register' ? ' active' : ''}`}
+                    onClick={() => handleNavigateMenu('/register')}
+                  >
+                    <i className="bi bi-gem"></i>
+                    <span>Upgrade Account</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={`profile-menu-item${location.pathname === '/reports' ? ' active' : ''}`}
+                    onClick={() => handleNavigateMenu('/reports')}
+                  >
+                    <i className="bi bi-gem"></i>
+                    <span>Export Reports</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="profile-menu-item"
+                  onClick={handleRefreshData}
+                  disabled={refreshing}
+                >
+                  <i className={`bi bi-arrow-clockwise${refreshing ? ' spin' : ''}`}></i>
+                  <span>{refreshing ? 'Refreshing...' : 'Refresh Data'}</span>
+                </button>
               </div>
 
               <button
                 type="button"
-                className="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2 fw-semibold"
+                className="profile-logout-btn"
                 onClick={() => {
                   setShowUserMenu(false);
                   logout();
                 }}
               >
-                <i className="bi bi-box-arrow-right"></i>
-                <span>Sign Out</span>
+                Logout
               </button>
             </div>
           )}

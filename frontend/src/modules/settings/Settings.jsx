@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
 
@@ -6,7 +6,31 @@ const Settings = () => {
   const { user, appPin, setSecurityPin, logout, updateUser } = useAuth();
   const [currency, setCurrency] = useState(user?.currency || 'INR');
   const [pinInput, setPinInput] = useState('');
+  const [alertsEnabled, setAlertsEnabled] = useState(() => {
+    const saved = localStorage.getItem('finapp_alerts_enabled');
+    return saved === null ? true : saved === 'true';
+  });
   const [message, setMessage] = useState({ text: '', type: '' });
+
+  useEffect(() => {
+    const syncAlerts = () => {
+      const saved = localStorage.getItem('finapp_alerts_enabled');
+      setAlertsEnabled(saved === null ? true : saved === 'true');
+    };
+    window.addEventListener('finapp:alerts-changed', syncAlerts);
+    return () => window.removeEventListener('finapp:alerts-changed', syncAlerts);
+  }, []);
+
+  const handleToggleAlerts = () => {
+    const next = !alertsEnabled;
+    setAlertsEnabled(next);
+    localStorage.setItem('finapp_alerts_enabled', String(next));
+    window.dispatchEvent(new Event('finapp:alerts-changed'));
+    setMessage({
+      text: next ? 'Alerts enabled for budget and activity updates.' : 'Alerts paused.',
+      type: 'info',
+    });
+  };
 
   const handleCurrencyChange = async (e) => {
     const newCur = e.target.value;
@@ -164,6 +188,36 @@ const Settings = () => {
           </div>
         </div>
 
+        {/* Notification Alerts Card */}
+        <div className="col-12">
+          <div className="fin-card mb-0" style={{ background: '#06070a', borderRadius: '20px' }}>
+            <h6 className="fw-bold text-white mb-3" style={{ fontSize: '1.1rem' }}>
+              Setting
+            </h6>
+            <div className="d-flex align-items-center justify-content-between gap-3">
+              <div className="d-flex align-items-center gap-3 min-w-0">
+                <div className="notif-lime-badge">
+                  <i className="bi bi-megaphone"></i>
+                </div>
+                <div className="min-w-0">
+                  <div className="fw-semibold text-white">Alerts</div>
+                  <div className="small text-muted">Last activities, New updates</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={alertsEnabled}
+                aria-label="Toggle notification alerts"
+                className={`violet-switch${alertsEnabled ? ' on' : ''}`}
+                onClick={handleToggleAlerts}
+              >
+                <span className="violet-switch-thumb" />
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* Privacy & Compliance */}
         <div className="col-12">
           <div className="fin-card" style={{ borderColor: 'rgba(244, 63, 94, 0.25)' }}>
@@ -189,7 +243,7 @@ const Settings = () => {
 
             {user?.isDemo ? (
               <div className="d-flex align-items-center gap-2 flex-wrap">
-                <button type="button" className="btn btn-light fw-semibold" disabled>
+                <button type="button" className="btn btn-light fw-semibold text-wrap text-start" disabled>
                   <i className="bi bi-lock-fill me-2"></i> Account Deletion Locked in Demo Mode
                 </button>
                 <span className="small text-muted">Register to own and delete your data</span>
